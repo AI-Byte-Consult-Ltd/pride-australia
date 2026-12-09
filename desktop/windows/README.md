@@ -4,7 +4,20 @@ A small Tauri 2 / WebView2 app that opens https://pride.aibyteconsult.com/ in it
 Pages of the social network stay inside the app; any other link opens in the default browser.
 No IPC is exposed to the website (empty capability).
 
-## Build the Store package
+## Build the Store package on Linux (used for v1.0)
+
+```bash
+sudo apt-get install -y mingw-w64
+rustup target add x86_64-pc-windows-gnu
+cd desktop/windows
+IDENTITY_NAME='<Package/Identity/Name>' PUBLISHER='CN=<...>' VERSION=1.0.0.0 \
+  ./msix/build_msix.sh PRIDE-Social-Network.msix
+```
+
+It cross-compiles `pride-social.exe` with mingw-w64, adds `WebView2Loader.dll`, writes the manifest and
+packs an unsigned MSIX with `msix/pack_msix.py` (stored zip + AppxBlockMap.xml).
+
+## Or build it on GitHub Actions (Windows runner, makeappx)
 
 GitHub → Actions → **Windows app (MSIX for Microsoft Store)** → *Run workflow*, and fill in
 the values from Partner Center → the app → Product management → **Product identity**:

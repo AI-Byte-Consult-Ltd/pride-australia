@@ -23,10 +23,6 @@ on:
         description: "Package version (last part must be 0 for the Store)"
         required: true
         default: "1.0.0.0"
-  pull_request:
-    paths:
-      - "desktop/windows/**"
-      - ".github/workflows/windows-msix.yml"
 
 jobs:
   build:
