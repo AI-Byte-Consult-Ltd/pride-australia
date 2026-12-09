@@ -1,0 +1,93 @@
+name: Windows app (MSIX for Microsoft Store)
+
+on:
+  workflow_dispatch:
+    inputs:
+      identity_name:
+        description: "Package/Identity/Name from Partner Center (Product identity)"
+        required: true
+        default: "AIByteConsultLtd.PRIDESocialNetwork"
+      publisher:
+        description: "Package/Identity/Publisher from Partner Center, e.g. CN=XXXXXXXX-XXXX-..."
+        required: true
+        default: "CN=AIByteConsultLtd"
+      publisher_display_name:
+        description: "Package/Properties/PublisherDisplayName from Partner Center"
+        required: true
+        default: "AI Byte Consult Ltd."
+      display_name:
+        description: "Reserved app name"
+        required: true
+        default: "PRIDE Social Network"
+      version:
+        description: "Package version (last part must be 0 for the Store)"
+        required: true
+        default: "1.0.0.0"
+  pull_request:
+    paths:
+      - "desktop/windows/**"
+      - ".github/workflows/windows-msix.yml"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rust toolchain
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            desktop/windows/target
+          key: cargo-${{ hashFiles('desktop/windows/Cargo.lock', 'desktop/windows/Cargo.toml') }}
+
+      - name: Build exe
+        working-directory: desktop/windows
+        run: cargo build --release --locked
+
+      - name: Stage package
+        env:
+          IDENTITY_NAME: ${{ github.event.inputs.identity_name || 'AIByteConsultLtd.PRIDESocialNetwork' }}
+          PUBLISHER: ${{ github.event.inputs.publisher || 'CN=AIByteConsultLtd' }}
+          PUBLISHER_DISPLAY_NAME: ${{ github.event.inputs.publisher_display_name || 'AI Byte Consult Ltd.' }}
+          DISPLAY_NAME: ${{ github.event.inputs.display_name || 'PRIDE Social Network' }}
+          VERSION: ${{ github.event.inputs.version || '1.0.0.0' }}
+        run: |
+          $stage = "stage"
+          New-Item -ItemType Directory -Force "$stage/Assets" | Out-Null
+          Copy-Item desktop/windows/target/release/pride-social.exe "$stage/"
+          Copy-Item desktop/windows/msix/Assets/* "$stage/Assets/"
+          function Esc([string]$s) { [System.Security.SecurityElement]::Escape($s) }
+          $m = Get-Content desktop/windows/msix/AppxManifest.template.xml -Raw
+          $m = $m.Replace('__IDENTITY_NAME__', (Esc $env:IDENTITY_NAME)).Replace('__PUBLISHER__', (Esc $env:PUBLISHER))
+          $m = $m.Replace('__PUBLISHER_DISPLAY_NAME__', (Esc $env:PUBLISHER_DISPLAY_NAME)).Replace('__DISPLAY_NAME__', (Esc $env:DISPLAY_NAME))
+          $m = $m.Replace('__VERSION__', (Esc $env:VERSION))
+          Set-Content -Path "$stage/AppxManifest.xml" -Value $m -Encoding utf8
+          Get-Content "$stage/AppxManifest.xml" | Select-Object -First 12
+
+      - name: Pack MSIX
+        run: |
+          $kits = "${env:ProgramFiles(x86)}\Windows Kits\10\bin"
+          $bin = Get-ChildItem $kits -Directory | Where-Object Name -like '10.*' | Sort-Object Name -Descending | Select-Object -First 1
+          $tools = Join-Path $bin.FullName 'x64'
+          # resources.pri with scale/targetsize qualifiers for the tile assets
+          & "$tools\makepri.exe" createconfig /cf priconfig.xml /dq en-US_ru-RU /o
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          & "$tools\makepri.exe" new /pr stage /cf priconfig.xml /mn stage\AppxManifest.xml /of stage\resources.pri /o
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          & "$tools\makeappx.exe" pack /d stage /p PRIDE-Social-Network.msix /o
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Get-Item PRIDE-Social-Network.msix | Format-List Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PRIDE-Social-Network-msix
+          path: PRIDE-Social-Network.msix
+          if-no-files-found: error
