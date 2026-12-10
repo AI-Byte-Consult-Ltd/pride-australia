@@ -12,6 +12,25 @@ import id from './locales/id';
 import pt from './locales/pt';
 import es from './locales/es';
 
+// Languages whose translations are kept in the code but hidden from users.
+// To bring one back, remove it from this list.
+export const HIDDEN_LANGUAGES: readonly string[] = ['ru'];
+
+const STORAGE_KEY = 'pride_language';
+
+// Anyone who previously picked a hidden language gets English instead.
+try {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (stored && HIDDEN_LANGUAGES.includes(stored.split('-')[0])) {
+    localStorage.setItem(STORAGE_KEY, 'en');
+  }
+} catch {
+  // localStorage unavailable (private mode etc.): nothing to clean up
+}
+
+const ALL_LANGUAGES = ['en', 'ru', 'bg', 'fr', 'it', 'de', 'ar', 'id', 'pt', 'es'];
+export const VISIBLE_LANGUAGES = ALL_LANGUAGES.filter((code) => !HIDDEN_LANGUAGES.includes(code));
+
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)
@@ -29,11 +48,15 @@ i18n
       es: { translation: es },
     },
     fallbackLng: 'en',
+    // Hidden languages are not "supported", so browser detection or a stray
+    // changeLanguage('ru') falls back to English.
+    supportedLngs: VISIBLE_LANGUAGES,
+    nonExplicitSupportedLngs: true,
     interpolation: { escapeValue: false },
     detection: {
       order: ['localStorage', 'navigator'],
       caches: ['localStorage'],
-      lookupLocalStorage: 'pride_language',
+      lookupLocalStorage: STORAGE_KEY,
     },
   });
 
