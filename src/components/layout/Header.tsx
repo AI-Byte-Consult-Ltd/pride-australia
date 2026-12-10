@@ -7,6 +7,7 @@ import { useJurisdiction } from '@/contexts/JurisdictionContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { NotificationBell } from '@/components/NotificationBell';
 import { useTranslation } from 'react-i18next';
+import { HIDDEN_LANGUAGES } from '@/i18n/config';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,7 +24,7 @@ const JURISDICTIONS = [
   { code: 'australia', label: 'Australia', emoji: '🇦🇺' },
 ] as const;
 
-const LANGUAGES = [
+const ALL_LANGUAGES = [
   { code: 'en', label: 'English', flag: '🇬🇧' },
   { code: 'ru', label: 'Русский', flag: '🇷🇺' },
   { code: 'bg', label: 'Български', flag: '🇧🇬' },
@@ -35,6 +36,9 @@ const LANGUAGES = [
   { code: 'pt', label: 'Português', flag: '🇧🇷' },
   { code: 'es', label: 'Español', flag: '🇪🇸' },
 ] as const;
+
+// Hidden languages (e.g. Russian) stay in the code but are not offered in the picker.
+const LANGUAGES = ALL_LANGUAGES.filter((l) => !HIDDEN_LANGUAGES.includes(l.code));
 
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
