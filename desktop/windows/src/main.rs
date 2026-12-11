@@ -1,11 +1,10 @@
-// PRIDE Social Network: a thin WebView2 window around https://pride.aibyteconsult.com/
+// PRIDE Social Network: a cover screen, then https://pride.aibyteconsult.com/ in a WebView2 window.
 // Pages of the social network open inside the app; every other link opens in the default browser.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use tauri::{webview::NewWindowResponse, WebviewUrl, WebviewWindowBuilder};
 use url::Url;
 
-const START_URL: &str = "https://pride.aibyteconsult.com/";
 
 fn is_internal(url: &Url) -> bool {
     match url.scheme() {
@@ -27,8 +26,8 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
-            let start: Url = START_URL.parse().expect("valid start url");
-            WebviewWindowBuilder::new(app, "main", WebviewUrl::External(start))
+            // the app opens on its own cover screen (dist/index.html), then enters the network
+            WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("PRIDE Social Network")
                 .inner_size(1280.0, 860.0)
                 .min_inner_size(400.0, 600.0)
