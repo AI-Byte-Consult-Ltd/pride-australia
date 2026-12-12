@@ -51,6 +51,14 @@ const Footer = () => {
               <span>🇪🇺</span>
               <span>{t('footer.europeanUnion')}</span>
             </div>
+            <a
+              href="https://apps.microsoft.com/detail/9N336173GV21"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              {t('footer.windowsApp', 'Windows app on Microsoft Store')}<ExternalLink className="h-3 w-3" />
+            </a>
           </div>
 
           <div>
