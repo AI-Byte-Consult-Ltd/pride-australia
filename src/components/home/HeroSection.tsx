@@ -43,6 +43,22 @@ const HeroSection = () => {
               </Button>
             </div>
 
+            <a
+              href="https://apps.microsoft.com/detail/9N336173GV21"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 mt-6 px-4 py-2 rounded-xl border border-border bg-background/70 text-sm font-medium hover:bg-muted transition-colors"
+              aria-label={t('hero.windowsApp', 'Get the Windows app on Microsoft Store')}
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+                <path fill="#F25022" d="M1 1h10v10H1z" />
+                <path fill="#7FBA00" d="M13 1h10v10H13z" />
+                <path fill="#00A4EF" d="M1 13h10v10H1z" />
+                <path fill="#FFB900" d="M13 13h10v10H13z" />
+              </svg>
+              {t('hero.windowsApp', 'Get the Windows app on Microsoft Store')}
+            </a>
+
             <div className="flex items-center gap-6 justify-center lg:justify-start mt-10 text-sm text-muted-foreground">
               <div className="flex items-center gap-2">
                 <span className="text-pride-green">✓</span>
