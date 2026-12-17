@@ -256,6 +256,46 @@ export type Database = {
           },
         ]
       }
+      play_subscriptions: {
+        Row: {
+          auto_renewing: boolean
+          created_at: string
+          expires_at: string | null
+          last_order_id: string | null
+          product_id: string
+          purchase_token: string
+          state: string
+          tier: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auto_renewing?: boolean
+          created_at?: string
+          expires_at?: string | null
+          last_order_id?: string | null
+          product_id: string
+          purchase_token: string
+          state: string
+          tier: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          auto_renewing?: boolean
+          created_at?: string
+          expires_at?: string | null
+          last_order_id?: string | null
+          product_id?: string
+          purchase_token?: string
+          state?: string
+          tier?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       post_echoes: {
         Row: {
           created_at: string
@@ -469,6 +509,22 @@ export type Database = {
         }
         Relationships: []
       }
+      server_keys: {
+        Row: {
+          key_sha256: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          key_sha256: string
+          name: string
+        }
+        Update: {
+          key_sha256?: string
+          name?: string
+        }
+        Relationships: []
+      }
       user_blocks: {
         Row: {
           blocked_id: string
@@ -518,6 +574,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _server_key_ok: {
+        Args: { _key: string; _name: string }
+        Returns: boolean
+      }
       add_coins: {
         Args: { amount: number; target_user_id: string }
         Returns: undefined
@@ -613,6 +673,28 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      my_play_supporter: { Args: Record<PropertyKey, never>; Returns: Json }
+      play_sub_due: {
+        Args: { _key: string }
+        Returns: {
+          product_id: string
+          purchase_token: string
+          user_id: string
+        }[]
+      }
+      play_sub_upsert: {
+        Args: {
+          _auto_renewing: boolean
+          _expires_at: string
+          _key: string
+          _order_id: string
+          _product_id: string
+          _purchase_token: string
+          _state: string
+          _user_id: string
+        }
+        Returns: Json
       }
       process_referral: {
         Args: { _referral_code: string; _referred_user_id: string }
