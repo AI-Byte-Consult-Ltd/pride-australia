@@ -53,14 +53,24 @@ const Footer = () => {
               <span>{t('footer.europeanUnion')}</span>
             </div>
             {!isNativeApp && (
+            <div className="mt-4 flex flex-col gap-2">
+            <a
+              href="https://play.google.com/store/apps/details?id=com.aibyteconsult.pride"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              {t('footer.androidApp', 'Android app on Google Play')}<ExternalLink className="h-3 w-3" />
+            </a>
             <a
               href="https://apps.microsoft.com/detail/9N336173GV21"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+              className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
               {t('footer.windowsApp', 'Windows app on Microsoft Store')}<ExternalLink className="h-3 w-3" />
             </a>
+            </div>
             )}
           </div>
 
