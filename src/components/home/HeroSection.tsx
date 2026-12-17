@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { isNativeApp } from '@/lib/platform';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
 import heroImage from '@/assets/hero-pride.jpg';
@@ -43,6 +44,7 @@ const HeroSection = () => {
               </Button>
             </div>
 
+            {!isNativeApp && (
             <a
               href="https://apps.microsoft.com/detail/9N336173GV21"
               target="_blank"
@@ -58,6 +60,7 @@ const HeroSection = () => {
               </svg>
               {t('hero.windowsApp', 'Get the Windows app on Microsoft Store')}
             </a>
+            )}
 
             <div className="flex items-center gap-6 justify-center lg:justify-start mt-10 text-sm text-muted-foreground">
               <div className="flex items-center gap-2">

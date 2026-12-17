@@ -18,6 +18,11 @@
       })();
     </script>
 
+    <script>
+      // Android app: dark background until the cover screen is drawn (no white flash)
+      if (window.Capacitor || window.androidBridge) document.documentElement.style.background = "#1a1033";
+    </script>
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- Default SEO (overridden per-page by react-helmet-async) -->

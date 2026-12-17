@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { SUPPORT_LINKS } from '@/config/supportLinks';
+import { storeKind } from '@/lib/platform';
 import { useTranslation } from 'react-i18next';
 
 type Provider = 'stripe' | 'revolut' | 'paypal';
@@ -58,6 +59,8 @@ const packages: SupportPackage[] = [
 
 const SupportPackagesSection = () => {
   const { t } = useTranslation();
+  // Store builds: paid packages give in-app coins, which Play allows only through Play Billing.
+  if (storeKind !== 'web') return null;
 
   const handleSubscribe = (pkg: SupportPackage, provider: Provider) => {
     const baseUrl = (SUPPORT_LINKS as any)[pkg.id]?.[provider];
