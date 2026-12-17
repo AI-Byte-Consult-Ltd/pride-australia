@@ -8,6 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { NotificationBell } from '@/components/NotificationBell';
 import { useTranslation } from 'react-i18next';
 import { HIDDEN_LANGUAGES } from '@/i18n/config';
+import { isNativeApp } from '@/lib/platform';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -78,11 +79,11 @@ const Header = () => {
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur">
       <div className="container flex h-16 items-center justify-between">
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-2">
+        <Link to={isNativeApp && user ? '/dashboard' : '/'} className="flex items-center gap-2">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl gradient-pride">
             <Heart className="h-5 w-5 text-primary-foreground" fill="currentColor" />
           </div>
-          <span className="font-display text-xl font-bold">Pride Social</span>
+          <span className="whitespace-nowrap font-display text-lg font-bold sm:text-xl">Pride Social</span>
         </Link>
 
         {/* Desktop nav */}
@@ -103,14 +104,14 @@ const Header = () => {
         </nav>
 
         {/* Right */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-0.5 sm:gap-2">
           {/* Language */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="gap-1.5 px-2" aria-label={`Language: ${currentLang.label}`}>
                 <Globe className="h-4 w-4 opacity-70" />
                 <span className="hidden sm:inline text-xs">{currentLang.flag}</span>
-                <ChevronDown className="h-3 w-3 opacity-70" />
+                <ChevronDown className="hidden h-3 w-3 opacity-70 min-[400px]:block" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -131,7 +132,7 @@ const Header = () => {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="gap-1.5 px-2">
                 <span>{currentJurisdiction.emoji}</span>
-                <ChevronDown className="h-3 w-3 opacity-70" />
+                <ChevronDown className="hidden h-3 w-3 opacity-70 min-[400px]:block" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -183,6 +184,13 @@ const Header = () => {
                   </Button>
                 </>
               )}
+            </div>
+          )}
+
+          {/* Notifications on phones (on desktop they sit with the account menu) */}
+          {!loading && user && (
+            <div className="md:hidden">
+              <NotificationBell />
             </div>
           )}
 

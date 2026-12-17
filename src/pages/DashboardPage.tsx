@@ -805,12 +805,12 @@ const DashboardPage = () => {
               </aside>
 
               {/* Main Content */}
-              <main className="space-y-6 overflow-hidden max-w-full order-2 lg:order-2">
+              <main className="space-y-6 overflow-hidden max-w-full order-1 lg:order-2">
                 {/* Compose Post */}
                 <Card>
-                  <CardContent className="p-4">
+                  <CardContent className="p-3 sm:p-4">
                     <div className="flex gap-3 sm:gap-4">
-                      <Avatar className="h-10 w-10 shrink-0">
+                      <Avatar className="hidden h-10 w-10 shrink-0 min-[400px]:flex">
                         <AvatarFallback className="gradient-pride text-primary-foreground">{userInitial}</AvatarFallback>
                       </Avatar>
                       <div className="flex-1 min-w-0">
@@ -841,9 +841,9 @@ const DashboardPage = () => {
                             </Button>
                           </div>
                         )}
-                        <div className="flex items-center justify-between pt-4 border-t border-border mt-4">
-                          <div className="flex items-center gap-4">
-                            <div className="flex gap-2">
+                        <div className="flex items-center justify-between gap-2 pt-3 border-t border-border mt-3">
+                          <div className="flex min-w-0 items-center gap-1 sm:gap-4">
+                            <div className="flex gap-0 sm:gap-2">
                               <Button
                                 variant="ghost"
                                 size="icon"
@@ -861,10 +861,10 @@ const DashboardPage = () => {
                               </Button>
                             </div>
                             <span
-                              className={`text-xs ${
+                              className={`text-xs tabular-nums ${
                                 postContent.length > MAX_POST_LENGTH * 0.9
                                   ? 'text-destructive'
-                                  : 'text-muted-foreground'
+                                  : 'text-muted-foreground hidden sm:inline'
                               }`}
                             >
                               {postContent.length.toLocaleString()}/{MAX_POST_LENGTH.toLocaleString()}
@@ -875,7 +875,7 @@ const DashboardPage = () => {
                             size="sm"
                             onClick={handlePost}
                             disabled={(!postContent.trim() && !selectedSticker && !selectedImage) || isPosting}
-                            className="gap-2"
+                            className="h-10 shrink-0 gap-2 px-5"
                           >
                             {isPosting ? (
                               <Loader2 className="h-4 w-4 animate-spin" />
@@ -961,7 +961,7 @@ const DashboardPage = () => {
               </main>
 
               {/* Right Sidebar */}
-              <aside className="space-y-6 order-1 lg:order-3">
+              <aside className="space-y-6 order-2 lg:order-3">
                 {/* Mobile Coins Display */}
                 <Card className="lg:hidden">
                   <CardContent className="p-4 flex items-center justify-between">
@@ -1019,8 +1019,11 @@ const DashboardPage = () => {
 
         {/* Reply Modal */}
         {replyingToPost && (
-          <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3 sm:p-6">
-            <Card className="w-full max-w-3xl h-[85vh] overflow-hidden flex flex-col">
+          <div className="fixed inset-0 bg-black/50 z-50 flex items-stretch sm:items-center justify-center p-0 sm:p-6">
+            <Card
+              className="w-full max-w-3xl h-[100dvh] sm:h-[85dvh] overflow-hidden flex flex-col rounded-none sm:rounded-lg border-0 sm:border"
+              style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
+            >
               <CardHeader className="flex-row items-center justify-between border-b pb-4">
                 <CardTitle className="text-lg">
                   Reply to {replyingToPost.author_name}
@@ -1125,18 +1128,18 @@ const DashboardPage = () => {
                   </p>
                 )}
               </CardContent>
-              <div className="border-t p-4 sm:p-6 bg-background">
-                <div className="flex gap-3 items-start">
-                  <div className="flex-1">
+              <div className="border-t p-3 sm:p-6 bg-background">
+                <div className="flex gap-2 sm:gap-3 items-end">
+                  <div className="flex-1 min-w-0">
                     <MentionInput
                       value={replyContent}
                       onChange={setReplyContent}
                       placeholder="Write a reply... Use @ to mention users"
                       maxLength={MAX_POST_LENGTH}
-                      minHeight="160px"
+                      minHeight="88px"
                       className="border rounded-md p-3"
                     />
-                    <p className="text-xs text-muted-foreground mt-2">
+                    <p className="hidden sm:block text-xs text-muted-foreground mt-2">
                       Tip: keep it friendly. Mentions (@) will notify users.
                     </p>
                   </div>
@@ -1145,7 +1148,7 @@ const DashboardPage = () => {
                     size="sm"
                     onClick={handleSubmitReply}
                     disabled={!replyContent.trim() || isSubmittingReply}
-                    className="h-10 px-4 mt-1"
+                    className="h-11 shrink-0 px-4 sm:mb-6"
                     aria-label="Send reply"
                   >
                     {isSubmittingReply ? (
@@ -1162,8 +1165,11 @@ const DashboardPage = () => {
 
         {/* Quote Echo Modal */}
         {quotingPost && (
-          <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3 sm:p-6">
-            <Card className="w-full max-w-3xl h-[85vh] overflow-hidden flex flex-col">
+          <div className="fixed inset-0 bg-black/50 z-50 flex items-stretch sm:items-center justify-center p-0 sm:p-6">
+            <Card
+              className="w-full max-w-3xl h-[100dvh] sm:h-[85dvh] overflow-hidden flex flex-col rounded-none sm:rounded-lg border-0 sm:border"
+              style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
+            >
               <CardHeader className="flex-row items-center justify-between border-b pb-4">
                 <CardTitle className="text-lg">Echo Post</CardTitle>
                 <Button
@@ -1211,7 +1217,7 @@ const DashboardPage = () => {
                     onChange={setQuoteContent}
                     placeholder="Add a comment... Use @ to mention users (optional)"
                     maxLength={MAX_POST_LENGTH}
-                    minHeight="160px"
+                    minHeight="120px"
                     className="border rounded-md p-3"
                   />
                   <p className="text-xs text-muted-foreground mt-2">
@@ -1219,7 +1225,7 @@ const DashboardPage = () => {
                   </p>
                 </div>
               </CardContent>
-              <div className="border-t p-4 sm:p-6 bg-background flex justify-end">
+              <div className="border-t p-3 sm:p-6 bg-background flex justify-end">
                 <Button
                   variant="pride"
                   size="sm"
