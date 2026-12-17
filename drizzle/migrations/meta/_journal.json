@@ -15,6 +15,13 @@
       "when": 1797533009004,
       "tag": "0001_play_subscriptions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797533132372,
+      "tag": "0002_coin_ledger_and_award",
+      "breakpoints": true
     }
   ]
 }

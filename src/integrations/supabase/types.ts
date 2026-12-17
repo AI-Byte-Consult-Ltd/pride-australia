@@ -108,6 +108,34 @@ export type Database = {
           },
         ]
       }
+      coin_ledger: {
+        Row: {
+          amount: number
+          created_at: string
+          id: number
+          reason: string
+          ref_key: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: number
+          reason: string
+          ref_key?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: number
+          reason?: string
+          ref_key?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       content_reports: {
         Row: {
           created_at: string
@@ -574,6 +602,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _coin_award: {
+        Args: {
+          _amount: number
+          _daily_cap: number
+          _reason: string
+          _ref_key: string
+          _user_id: string
+        }
+        Returns: number
+      }
       _server_key_ok: {
         Args: { _key: string; _name: string }
         Returns: boolean
