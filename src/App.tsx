@@ -33,6 +33,7 @@ const EarlySupportersPage = lazy(() => import("./pages/EarlySupportersPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const AppStartPage = lazy(() => import("./pages/AppStartPage"));
 const DeleteAccountPage = lazy(() => import("./pages/DeleteAccountPage"));
+const ChildSafetyPage = lazy(() => import("./pages/ChildSafetyPage"));
 import NativeBridge from "./native/NativeBridge";
 
 // NEW PAGES
@@ -94,6 +95,7 @@ const App = () => {
                   <Route path="/" element={<Index />} />
                   <Route path="/app-start" element={<AppStartPage />} />
                   <Route path="/delete-account" element={<DeleteAccountPage />} />
+                  <Route path="/child-safety" element={<ChildSafetyPage />} />
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/signup" element={<SignupPage />} />
                   <Route path="/forgot-password" element={<ForgotPasswordPage />} />
