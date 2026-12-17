@@ -18,6 +18,8 @@ const AppStartPage = () => {
 
   // The website has its own home page.
   if (!isNativeApp) return <Navigate to="/" replace />;
+  // Signed in: straight to the feed, the cover is for new visitors.
+  if (!loading && user) return <Navigate to="/dashboard" replace />;
 
   return (
     <main

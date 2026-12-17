@@ -77,6 +77,7 @@ const ru = {
     logout: 'Выйти',
     settings: 'Настройки',
     feed: 'Лента',
+    map: 'Карта',
     arcade: 'Аркада',
   },
   hero: {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { SystemBars, SystemBarsStyle } from "@capacitor/core";
 import { App as CapApp } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
@@ -45,20 +45,15 @@ let started = false;
  */
 const NativeBridgeInner = () => {
   const navigate = useNavigate();
-  const location = useLocation();
   const [offline, setOffline] = useState(false);
 
-  // First launch of this process: the cover screen, unless a deep link already chose a page.
+  // First launch of this process (the start screen itself is chosen in main.tsx).
   useEffect(() => {
     if (started) return;
     started = true;
-    if (location.pathname === "/" && !location.search) {
-      navigate("/app-start", { replace: true });
-    }
     // light status bar icons on the dark app background
     void SystemBars.setStyle({ style: SystemBarsStyle.Dark }).catch(() => undefined);
     void SplashScreen.hide().catch(() => undefined);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
