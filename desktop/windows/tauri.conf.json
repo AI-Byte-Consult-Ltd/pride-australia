@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "PRIDE Social Network",
+  "version": "1.0.0",
+  "identifier": "com.aibyteconsult.pride",
+  "build": {
+    "frontendDist": "./dist"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["icons/icon.ico", "icons/icon.png"],
+    "publisher": "AI Byte Consult Ltd.",
+    "copyright": "© 2026 AI Byte Consult Ltd."
+  }
+}
