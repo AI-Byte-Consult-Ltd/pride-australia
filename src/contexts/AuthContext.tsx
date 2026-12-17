@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { publicOrigin } from "@/lib/platform";
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -152,7 +153,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     dateOfBirth?: string,
     referralCode?: string
   ) => {
-    const redirectUrl = `${window.location.origin}/`;
+    const redirectUrl = `${publicOrigin()}/`;
 
     const { error } = await supabase.auth.signUp({
       email,
@@ -181,7 +182,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const requestPasswordReset = async (email: string) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
+      redirectTo: `${publicOrigin()}/reset-password`,
     });
     return { error };
   };

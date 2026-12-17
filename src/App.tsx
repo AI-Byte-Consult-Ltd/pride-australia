@@ -31,6 +31,9 @@ const EventsPage = lazy(() => import("./pages/EventsPage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const EarlySupportersPage = lazy(() => import("./pages/EarlySupportersPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const AppStartPage = lazy(() => import("./pages/AppStartPage"));
+const DeleteAccountPage = lazy(() => import("./pages/DeleteAccountPage"));
+import NativeBridge from "./native/NativeBridge";
 
 // NEW PAGES
 const TransparencyCostsPage = lazy(() => import("./pages/TransparencyCostsPage"));
@@ -84,10 +87,13 @@ const App = () => {
               <Sonner />
 
               <BrowserRouter>
+                <NativeBridge />
                 <Suspense fallback={<PageFallback />}>
                 <Routes>
                   {/* Public */}
                   <Route path="/" element={<Index />} />
+                  <Route path="/app-start" element={<AppStartPage />} />
+                  <Route path="/delete-account" element={<DeleteAccountPage />} />
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/signup" element={<SignupPage />} />
                   <Route path="/forgot-password" element={<ForgotPasswordPage />} />

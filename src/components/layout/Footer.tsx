@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { isNativeApp } from "@/lib/platform";
 import { Heart, ExternalLink } from "lucide-react";
 import { useTranslation } from 'react-i18next';
 
@@ -51,6 +52,7 @@ const Footer = () => {
               <span>🇪🇺</span>
               <span>{t('footer.europeanUnion')}</span>
             </div>
+            {!isNativeApp && (
             <a
               href="https://apps.microsoft.com/detail/9N336173GV21"
               target="_blank"
@@ -59,6 +61,7 @@ const Footer = () => {
             >
               {t('footer.windowsApp', 'Windows app on Microsoft Store')}<ExternalLink className="h-3 w-3" />
             </a>
+            )}
           </div>
 
           <div>

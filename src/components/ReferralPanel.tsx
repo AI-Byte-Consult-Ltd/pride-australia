@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { publicOrigin } from '@/lib/platform';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,7 +19,7 @@ export const ReferralPanel = ({ userId, referralCode }: ReferralPanelProps) => {
   const { toast } = useToast();
 
   const referralLink = referralCode
-    ? `${window.location.origin}/signup?ref=${referralCode}`
+    ? `${publicOrigin()}/signup?ref=${referralCode}`
     : '';
 
   useEffect(() => {

@@ -1,0 +1,142 @@
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { SystemBars, SystemBarsStyle } from "@capacitor/core";
+import { App as CapApp } from "@capacitor/app";
+import { Browser } from "@capacitor/browser";
+import { Network } from "@capacitor/network";
+import { SplashScreen } from "@capacitor/splash-screen";
+import { WifiOff } from "lucide-react";
+import { isNativeApp, SITE_ORIGIN } from "@/lib/platform";
+
+/** Screens where the Android back button leaves the app instead of going back. */
+const ROOT_PATHS = new Set(["/", "/app-start", "/dashboard"]);
+
+const siteHost = new URL(SITE_ORIGIN).host;
+
+/** A path inside the app for links to our own site, or null for any other address. */
+function inAppPath(href: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(href, window.location.href);
+  } catch {
+    return null;
+  }
+  if (url.origin === window.location.origin || url.host === siteHost) {
+    return url.pathname + url.search + url.hash;
+  }
+  return null;
+}
+
+function openOutside(href: string) {
+  const url = new URL(href, window.location.href);
+  if (url.protocol === "http:" || url.protocol === "https:") {
+    void Browser.open({ url: url.toString() });
+  } else {
+    // mailto:, tel: and similar are handed to the system
+    window.location.href = url.toString();
+  }
+}
+
+let started = false;
+
+/**
+ * Native behaviour of the Android app: start screen, back button, links, status bar, offline banner.
+ * Renders nothing on the website.
+ */
+const NativeBridgeInner = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [offline, setOffline] = useState(false);
+
+  // First launch of this process: the cover screen, unless a deep link already chose a page.
+  useEffect(() => {
+    if (started) return;
+    started = true;
+    if (location.pathname === "/" && !location.search) {
+      navigate("/app-start", { replace: true });
+    }
+    // light status bar icons on the dark app background
+    void SystemBars.setStyle({ style: SystemBarsStyle.Dark }).catch(() => undefined);
+    void SplashScreen.hide().catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      const anchor = (event.target as HTMLElement | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const href = anchor.getAttribute("href") || "";
+      if (!href || href.startsWith("#") || href.startsWith("javascript:")) return;
+      const path = inAppPath(anchor.href);
+      if (path !== null) {
+        // our own site, also full https://pride.aibyteconsult.com/... links: stay in the app
+        if (anchor.target === "_blank" || new URL(anchor.href).host === siteHost) {
+          event.preventDefault();
+          navigate(path);
+        }
+        return;
+      }
+      event.preventDefault();
+      openOutside(anchor.href);
+    };
+    document.addEventListener("click", onClick, true);
+
+    const originalOpen = window.open;
+    window.open = ((url?: string | URL) => {
+      if (!url) return null;
+      const href = url.toString();
+      const path = inAppPath(href);
+      if (path !== null) navigate(path);
+      else openOutside(href);
+      return null;
+    }) as typeof window.open;
+
+    const back = CapApp.addListener("backButton", () => {
+      if (ROOT_PATHS.has(window.location.pathname) || window.history.length <= 1) {
+        void CapApp.minimizeApp();
+      } else {
+        window.history.back();
+      }
+    });
+
+    // App Links: https://pride.aibyteconsult.com/... opened from email or another app
+    const deepLink = CapApp.addListener("appUrlOpen", ({ url }) => {
+      const path = inAppPath(url);
+      if (path === null) return;
+      if (/[#?&](access_token|code|token_hash|error_description)=/.test(path)) {
+        // email confirmation / password reset: reload so Supabase reads the session from the URL
+        window.location.href = path;
+      } else {
+        navigate(path);
+      }
+    });
+
+    void Network.getStatus().then((s) => setOffline(!s.connected));
+    const net = Network.addListener("networkStatusChange", (s) => setOffline(!s.connected));
+
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      window.open = originalOpen;
+      void back.then((h) => h.remove());
+      void deepLink.then((h) => h.remove());
+      void net.then((h) => h.remove());
+    };
+  }, [navigate]);
+
+  if (!offline) return null;
+  return (
+    <div
+      role="status"
+      className="fixed inset-x-0 top-0 z-[100] flex items-center justify-center gap-2 bg-amber-500 px-4 py-2 text-sm font-medium text-black"
+      style={{ paddingTop: "calc(env(safe-area-inset-top) + 0.5rem)" }}
+    >
+      <WifiOff className="h-4 w-4" aria-hidden="true" />
+      You are offline. Feeds and messages will update when the connection is back.
+    </div>
+  );
+};
+
+const NativeBridge = () => (isNativeApp ? <NativeBridgeInner /> : null);
+
+export default NativeBridge;
