@@ -29,6 +29,7 @@
   a.btn,button.btn{appearance:none;border:0;border-radius:10px;padding:11px 14px;font:600 15px system-ui,sans-serif;cursor:pointer;text-decoration:none;color:#fff;background:#3a2f63}
   .btn.primary{background:var(--accent)}
   .btn:disabled{opacity:.5;cursor:default}
+  .hint{margin-top:12px;color:var(--text);font-size:15px}
   .manual{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
   .manual img{background:#fff;border-radius:8px;image-rendering:pixelated}
   .manual>div{flex:1;min-width:220px}
@@ -54,7 +55,7 @@
   <div class="box">
     <h2>How it works</h2>
     <ul>
-      <li>Phone: tap "Open MetaMask" or "Open Trust Wallet" under your package, then confirm. Computer: scan the QR code with your phone wallet, or use "Pay" if you have a wallet extension.</li>
+      <li>Phone: tap MetaMask or Trust Wallet under your package, then confirm. Computer: scan the QR code with your phone wallet, or pay with a wallet extension (MetaMask, Rabby) if you have one.</li>
       <li>Payment: USDT or ETH on the Ethereum network only.</li>
       <li>The team sends PRIDE from its wallet to the address that paid, usually within 12 hours.</li>
       <li>Token: PRIDE (LGBTQ), ERC-20, contract <a href="https://etherscan.io/token/0x7Cb97A776A49E272BaccAd31396405a94f3Fb3f8" target="_blank" rel="noopener"><code>0x7Cb97A776A49E272BaccAd31396405a94f3Fb3f8</code></a>. Add it to your wallet as a custom token to see it.</li>
@@ -93,6 +94,8 @@ function usdtData(usd){
 function ethAmount(usd){ return ethUsd ? Math.ceil(usd / ethUsd * 1e5) / 1e5 : null; }
 function weiOf(eth){ return BigInt(Math.round(eth * 1e5)) * 10n**13n; }
 
+const MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+let HAS = !!window.ethereum;
 function render(){
   const sel = new URLSearchParams(location.search).get("p");
   const root = document.getElementById("packs");
@@ -112,26 +115,28 @@ function render(){
         <div><div class="name">Package ${p.name}</div><div class="amt">${p.pride} PRIDE ${p.bonus ? `<span class="bonus">${p.bonus}</span>` : ""}</div></div>
         <div class="price">$${p.usd}</div>
       </div>
-      <div class="btns">
+      ${HAS ? `<div class="btns">
         <button class="btn primary" data-act="usdt" data-id="${p.id}">Pay ${p.usd} USDT</button>
         <button class="btn" data-act="eth" data-id="${p.id}" ${eth ? "" : "disabled"}>${eth ? `Pay ${eth} ETH` : "ETH price loading…"}</button>
       </div>
+      <div class="status" id="st-${p.id}"></div>` : ""}
+      ${!HAS && MOBILE ? `<div class="hint">Tap your wallet app, the payment opens filled in, confirm:</div>
       <div class="btns">
-        <a class="btn" href="${mmUsdt}">Open MetaMask · USDT</a>
-        <a class="btn" href="${twUsdt}">Open Trust Wallet · USDT</a>
-        <a class="btn" href="${anyUsdt}">Other wallet app · USDT</a>
-        ${eth ? `<a class="btn" href="${mmEth}">Open MetaMask · ETH</a><a class="btn" href="${twEth}">Open Trust Wallet · ETH</a>` : ""}
-      </div>
+        <a class="btn primary" href="${mmUsdt}">MetaMask · ${p.usd} USDT</a>
+        <a class="btn primary" href="${twUsdt}">Trust Wallet · ${p.usd} USDT</a>
+        <a class="btn" href="${anyUsdt}">Other wallet app</a>
+        ${eth ? `<a class="btn" href="${mmEth}">MetaMask · ETH</a><a class="btn" href="${twEth}">Trust Wallet · ETH</a>` : ""}
+      </div>` : ""}
+      ${!HAS && !MOBILE ? `<div class="hint"><b>On a computer:</b> open the camera or QR scanner in MetaMask or Trust Wallet on your phone and scan this code. The ${p.usd} USDT payment opens filled in, you confirm.</div>` : ""}
       <div class="manual">
-        <img src="qr-usdt-${p.id}.png" alt="QR code: ${p.usd} USDT to the team wallet" width="160" height="160">
+        <img src="qr-usdt-${p.id}.png" alt="QR code: ${p.usd} USDT to the team wallet" width="${!HAS && !MOBILE ? 200 : 140}" height="${!HAS && !MOBILE ? 200 : 140}">
         <div>
-          <div>On a computer: scan this QR with your phone wallet (USDT amount is filled in).</div>
-          <div style="margin-top:8px">Or send manually: <b>${p.usd} USDT</b> (ERC-20, Ethereum)${eth ? ` or <b>${eth} ETH</b>` : ""} to</div>
+          <div>${MOBILE ? "QR code for paying from another device." : "QR code: USDT amount is filled in."}</div>
+          <div style="margin-top:8px">Or send manually from your own wallet: <b>${p.usd} USDT</b> (ERC-20, Ethereum)${eth ? ` or <b>${eth} ETH</b>` : ""} to</div>
           <code>${TO}</code>
           <div class="btns"><button class="btn" data-copy="${TO}">Copy address</button><button class="btn" data-copy="${p.usd}">Copy amount</button></div>
         </div>
-      </div>
-      <div class="status" id="st-${p.id}"></div>`;
+      </div>`;
     root.appendChild(el);
   }
   if (sel) document.getElementById("pack-" + sel)?.scrollIntoView({block:"center"});
@@ -170,6 +175,9 @@ document.addEventListener("click", e => {
 });
 
 render();
+function recheck(){ if (!HAS && window.ethereum){ HAS = true; render(); } }
+window.addEventListener("ethereum#initialized", recheck);
+setTimeout(recheck, 1200);
 fetch("https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd")
   .then(r => r.json()).then(j => { ethUsd = j.ethereum.usd; render(); }).catch(() => {});
 </script>
