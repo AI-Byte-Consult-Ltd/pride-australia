@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auction of firsts — PRIDE Social Network</title>
+<meta name="description" content="Bid on one-of-a-kind firsts of PRIDE Social Network: username @1, Profile No. 1, a line on the Mission page, the right to name a feature.">
+<meta property="og:title" content="Auction of firsts — PRIDE Social Network">
+<meta property="og:description" content="Username @1, Profile No. 1, a permanent line on the Mission page, the right to name a new feature. Highest bid by 28 December wins.">
+<meta property="og:image" content="https://pride.aibyteconsult.com/og/pridesocial-og.jpg">
+<link rel="icon" href="https://pride.aibyteconsult.com/favicon.ico">
+<link rel="stylesheet" href="https://pride.aibyteconsult.com/campaign/common.css">
+</head>
+<body>
+<div class="bar"></div>
+<main>
+  <h1>Auction of firsts</h1>
+  <p class="lead">Four things on PRIDE Social Network that exist only once. Highest bid wins each lot. Bidding closes <b>Sunday, 28 December 2026, 20:00 Sofia time</b> (18:00 UTC). <span id="left"></span></p>
+
+  <div id="lots"></div>
+
+  <div class="card">
+    <h2>Place a bid</h2>
+    <label>Lot<select id="lot">
+      <option value="u1">Username @1</option>
+      <option value="p1">Profile No. 1</option>
+      <option value="mission">A line on the Mission page</option>
+      <option value="feature">Name a new feature</option>
+    </select></label>
+    <label>Your bid, US dollars (whole number)<input id="amount" type="number" min="1" step="1" inputmode="numeric"></label>
+    <label>Name shown in the bid list (max 30 characters)<input id="name" maxlength="30"></label>
+    <label>Ethereum wallet you will pay from (0x...)<input id="wallet" placeholder="0x..." autocomplete="off"></label>
+    <label>Telegram @username or email, so we can reach you if you win (not shown publicly)<input id="contact" maxlength="80"></label>
+    <button class="btn primary" id="bid">Place bid</button>
+    <div class="status" id="st"></div>
+  </div>
+
+  <div class="card">
+    <h2>Rules</h2>
+    <ul>
+      <li>A bid is a promise to pay. Nothing is paid now.</li>
+      <li>Each new bid must be at least $5 above the current top bid of that lot. Equal bids: the earlier one wins.</li>
+      <li>After the close, each winner has 48 hours to pay the bid in USDT or ETH (Ethereum network) to the team wallet <code>0x523da324Fe038360fe08799c2bb3e9B5172BfDcC</code>, from the wallet given in the bid. If a winner does not pay, the lot goes to the next highest bidder.</li>
+      <li>"Forever" means for as long as PRIDE Social Network runs. Names and texts must follow the <a href="https://pride.aibyteconsult.com/guidelines">Community Guidelines</a>; the team can refuse hateful or illegal content and then offers the lot to the next bidder.</li>
+      <li>Results are posted in the <a href="https://t.me/PRIDE_Cryptocurrency">PRIDE Telegram channel</a> on 28 December.</li>
+      <li>These are features of a social network, not an investment. No promise of resale value.</li>
+    </ul>
+  </div>
+  <div id="nav"></div>
+</main>
+<script src="https://pride.aibyteconsult.com/campaign/common.js"></script>
+<script>
+const LOTS = {
+  u1: {title:"Username @1", start:20, text:"The shortest possible username on PRIDE Social Network. One character, one owner, forever."},
+  p1: {title:"Profile No. 1", start:20, text:"A permanent “Profile No. 1” badge on your profile: the first profile of the network, officially."},
+  mission: {title:"A line on the Mission page", start:30, text:"Your words (up to 100 characters) and your name on the Mission page of PRIDE Social Network, permanently."},
+  feature: {title:"Name a new feature", start:30, text:"You choose the name of the next feature we ship. Your name goes in the release notes."}
+};
+const END = Date.parse("2026-12-28T18:00:00Z");
+let bids = [];
+function left(){
+  const ms = END - Date.now();
+  document.getElementById("left").textContent = ms > 0 ? `Time left: ${Math.floor(ms/864e5)}d ${Math.floor(ms%864e5/36e5)}h ${Math.floor(ms%36e5/6e4)}m.` : "Bidding is closed.";
+}
+function render(){
+  const root = document.getElementById("lots"); root.innerHTML = "";
+  for (const [id, l] of Object.entries(LOTS)){
+    const list = bids.filter(b => b.lot === id);
+    const top = list[0];
+    const el = document.createElement("div"); el.className = "card";
+    el.innerHTML = `<div class="row"><h2>${l.title}</h2><div class="big">${top ? "$" + top.amount : "start $" + l.start}</div></div>
+      <div>${l.text}</div>
+      <div class="muted">${top ? `Top bid by ${PRIDE.esc(top.name)}. Next bid from $${top.amount + 5}.` : `No bids yet. First bid from $${l.start}.`}</div>
+      ${list.length ? `<table>${list.map((b,i) => `<tr><td>${i+1}</td><td>${PRIDE.esc(b.name)}</td><td class="muted">${b.w}</td><td>$${b.amount}</td></tr>`).join("")}</table>` : ""}
+      <button class="btn" data-lot="${id}">Bid on this</button>`;
+    root.appendChild(el);
+  }
+  root.querySelectorAll("button[data-lot]").forEach(b => b.onclick = () => {
+    const id = b.dataset.lot; document.getElementById("lot").value = id;
+    const top = bids.find(x => x.lot === id); document.getElementById("amount").value = top ? top.amount + 5 : LOTS[id].start;
+    document.getElementById("amount").scrollIntoView({behavior:"smooth", block:"center"});
+  });
+}
+async function load(){ try { const s = await PRIDE.api({a:"state"}); if (s.ok){ bids = s.bids; render(); } } catch(e){} }
+document.getElementById("bid").onclick = async () => {
+  const st = document.getElementById("st"); const btn = document.getElementById("bid");
+  btn.disabled = true; PRIDE.setStatus(st, "Sending your bid...");
+  try {
+    const r = await PRIDE.api({a:"bid", lot:document.getElementById("lot").value, amount:document.getElementById("amount").value,
+      name:document.getElementById("name").value, wallet:document.getElementById("wallet").value, contact:document.getElementById("contact").value});
+    if (r.ok){ PRIDE.setStatus(st, "Your bid is in. We will contact you if you win. Share this auction to make it count!", "ok"); load(); }
+    else PRIDE.setStatus(st, r.error || "Something went wrong.", "bad");
+  } catch(e){ PRIDE.setStatus(st, "Network error. Please try again.", "bad"); }
+  btn.disabled = false;
+};
+if (window.ethereum) window.ethereum.request({method:"eth_accounts"}).then(a => { if (a && a[0] && !document.getElementById("wallet").value) document.getElementById("wallet").value = a[0]; }).catch(()=>{});
+document.getElementById("nav").innerHTML = PRIDE.nav("auction");
+render(); load(); left(); setInterval(left, 30000); setInterval(load, 60000);
+</script>
+</body>
+</html>

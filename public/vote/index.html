@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRIDE holder vote — who gets 10% of our income</title>
+<meta name="description" content="PRIDE token holders choose which LGBTQ+ organization receives 10% of the team's PRIDE income from 19 to 28 December 2026.">
+<meta property="og:title" content="PRIDE holder vote — your coins decide who we help">
+<meta property="og:description" content="10% of PRIDE package and auction income goes to the LGBTQ+ organization that holders choose. Free to vote, no gas.">
+<meta property="og:image" content="https://pride.aibyteconsult.com/og/pridesocial-og.jpg">
+<link rel="icon" href="https://pride.aibyteconsult.com/favicon.ico">
+<link rel="stylesheet" href="https://pride.aibyteconsult.com/campaign/common.css">
+</head>
+<body>
+<div class="bar"></div>
+<main>
+  <h1>Your coins decide who we help</h1>
+  <p class="lead">10% of everything the team wallet receives for PRIDE packages and the auction of firsts from 19 to 28 December 2026 goes to one LGBTQ+ organization. PRIDE holders choose which. Voting is free: you sign a message, no transaction, no gas. Voting closes <b>Sunday, 28 December 2026, 20:00 Sofia time</b>.</p>
+
+  <div id="orgs"></div>
+  <div id="act" class="card"></div>
+
+  <div class="card">
+    <h2>How the vote is counted</h2>
+    <ul>
+      <li>One wallet, one vote. The weight of your vote is the PRIDE you hold (contract <a href="https://etherscan.io/token/0x7Cb97A776A49E272BaccAd31396405a94f3Fb3f8" target="_blank" rel="noopener"><code>0x7Cb9...b3f8</code></a>).</li>
+      <li>You can change your vote until the close. The final count uses each wallet's balance at the close, so moving coins to a second wallet does not add votes.</li>
+      <li>Every vote is a signed message. After the close we publish all signatures so anyone can check the result.</li>
+      <li>The team sends the donation by 31 December through the organization's official crypto donation page and posts the receipt in the <a href="https://t.me/PRIDE_Cryptocurrency">Telegram channel</a>.</li>
+      <li>Don't have PRIDE yet? <a href="https://n8n.aibyteconsult.com/webhook/buy-pride">Get a package</a>.</li>
+    </ul>
+  </div>
+  <div id="nav"></div>
+</main>
+<script src="https://pride.aibyteconsult.com/campaign/common.js"></script>
+<script>
+const ORGS = [
+  {id:"afc", name:"Ali Forney Center", text:"New York. The largest shelter and support center for homeless LGBTQ+ young people in the US.", url:"https://thegivingblock.com/donate/ali-forney-center/"},
+  {id:"outright", name:"Outright International", text:"Global. Defends the human rights of LGBTIQ people in countries where they are persecuted.", url:"https://outrightinternational.org/"},
+  {id:"tep", name:"Trans Empowerment Project", text:"US. Direct help for trans and nonbinary people: housing, food, medical and legal costs.", url:"https://transempowermentproject.org/"},
+  {id:"source", name:"The Source LGBT+ Center", text:"Visalia, California. A community center with youth programs, health services and crisis support.", url:"https://thegivingblock.com/donate/the-source-lgbt-center"}
+];
+let votes = [], choice = null;
+function fmt(n){ return Number(n).toLocaleString("en-US"); }
+function render(){
+  const total = votes.reduce((s,v) => s + Number(v.pride), 0);
+  const root = document.getElementById("orgs"); root.innerHTML = "";
+  for (const o of ORGS){
+    const v = votes.find(x => x.choice === o.id) || {n:0, pride:0};
+    const pct = total ? Math.round(Number(v.pride) / total * 100) : 0;
+    const el = document.createElement("div"); el.className = "card"; if (choice === o.id) el.style.borderColor = "var(--accent)";
+    el.innerHTML = `<div class="row"><h2>${o.name}</h2><div class="big">${pct}%</div></div>
+      <div>${o.text} <a href="${o.url}" target="_blank" rel="noopener">Website</a></div>
+      <div class="meter"><div style="width:${pct}%"></div></div>
+      <div class="muted">${v.n} wallet${v.n == 1 ? "" : "s"} · ${fmt(v.pride)} PRIDE</div>
+      <button class="btn${choice === o.id ? " primary" : ""}" data-id="${o.id}">${choice === o.id ? "Selected" : "Choose"}</button>`;
+    root.appendChild(el);
+  }
+  root.querySelectorAll("button[data-id]").forEach(b => b.onclick = () => { choice = b.dataset.id; render(); document.getElementById("act").scrollIntoView({behavior:"smooth", block:"center"}); });
+  const act = document.getElementById("act");
+  const o = ORGS.find(x => x.id === choice);
+  if (window.ethereum){
+    act.innerHTML = `<h2>Cast your vote</h2><div>${o ? "Your choice: <b>" + o.name + "</b>" : "Choose an organization above."}</div>
+      <button class="btn primary" id="sign" ${o ? "" : "disabled"}>Sign and vote</button><div class="status" id="st"></div>`;
+    document.getElementById("sign").onclick = vote;
+  } else if (PRIDE.MOBILE){
+    act.innerHTML = '<h2>Cast your vote</h2><div class="status">To vote, open this page inside the wallet app that holds your PRIDE:</div>' + PRIDE.openInWallet("vote");
+  } else {
+    act.innerHTML = '<h2>Cast your vote</h2><div class="status">Use a browser with a wallet extension (MetaMask or Rabby), or open this page on your phone inside MetaMask or Trust Wallet.</div>';
+  }
+}
+async function vote(){
+  const st = document.getElementById("st"); const o = ORGS.find(x => x.id === choice);
+  try {
+    const {eth, acc} = await PRIDE.wallet();
+    const message = "PRIDE holder vote #1\nI vote for: " + o.name + "\nWallet: " + acc;
+    PRIDE.setStatus(st, "Sign the message in your wallet (free, no gas)...");
+    const hexMsg = "0x" + Array.from(new TextEncoder().encode(message)).map(b => b.toString(16).padStart(2,"0")).join("");
+    const sig = await eth.request({method:"personal_sign", params:[hexMsg, acc]});
+    PRIDE.setStatus(st, "Checking your signature and balance...");
+    const r = await PRIDE.api({a:"vote", addr:acc, choice, sig});
+    if (r.ok){ PRIDE.setStatus(st, `Vote counted: ${fmt(r.pride)} PRIDE for ${o.name}. Thank you!`, "ok"); load(); }
+    else PRIDE.setStatus(st, r.error || "Something went wrong.", "bad");
+  } catch(e){ PRIDE.setStatus(st, (e && e.message) || "Cancelled.", "bad"); }
+}
+async function load(){ try { const s = await PRIDE.api({a:"state"}); if (s.ok){ votes = s.votes; render(); } } catch(e){} }
+document.getElementById("nav").innerHTML = PRIDE.nav("vote");
+render(); load();
+</script>
+</body>
+</html>

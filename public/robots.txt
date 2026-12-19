@@ -15,3 +15,5 @@ User-agent: *
 Allow: /
 
 Sitemap: https://pride.aibyteconsult.com/sitemap.xml
+
+# Hello, hunter. Words 4, 5 and 6 are at positions 1688, 1307 and 1813.
