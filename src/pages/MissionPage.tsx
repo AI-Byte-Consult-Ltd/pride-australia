@@ -134,7 +134,7 @@ const MissionPage = () => {
                 {/* Left: Core mission */}
                 <div className="animate-fade-in">
                   <div className="flex items-center gap-4 mb-6">
-                    <div className="h-14 w-14 rounded-xl bg-primary/10 flex items-center justify-center">
+                    <div className="h-14 w-14 rounded-xl bg-primary/10 flex items-center justify-center" data-heartbeat="MTAgY2FyYm9uIMK3IDExIG5lZWQ=">
                       <Heart className="h-7 w-7 text-primary" fill="currentColor" />
                     </div>
                     <div>

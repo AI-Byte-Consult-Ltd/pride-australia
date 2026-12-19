@@ -1,0 +1,33 @@
+:root{--bg:#0f0b1a;--card:#1b1530;--line:#2f2650;--text:#f3f0ff;--muted:#b4abd6;--accent:#ff4fa3;--ok:#3ddc97;--bad:#ff7a7a}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+.bar{height:6px;background:linear-gradient(90deg,#e40303,#ff8c00,#ffed00,#008026,#24408e,#732982)}
+main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:28px;margin:8px 0 4px}
+h2{font-size:19px;margin:0 0 8px}
+p.lead{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.warn{border-color:#7a5a00;background:#2a2108}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.big{font-weight:700;font-size:22px;color:var(--accent)}
+.muted{color:var(--muted);font-size:14px}
+label{display:block;font-size:14px;color:var(--muted);margin-top:10px}
+input,textarea,select{width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0f0b1a;color:var(--text);font:15px system-ui,sans-serif}
+textarea{min-height:90px;resize:vertical}
+a.btn,button.btn{display:inline-block;appearance:none;border:0;border-radius:10px;padding:11px 14px;font:600 15px system-ui,sans-serif;cursor:pointer;text-decoration:none;color:#fff;background:#3a2f63;margin:10px 8px 0 0}
+.btn.primary{background:var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+.status{margin-top:10px;font-size:14px;color:var(--muted)}
+.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}
+ul{margin:0;padding-left:20px}
+ol{margin:0;padding-left:22px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+td{padding:6px 4px;border-top:1px solid var(--line)}
+code{word-break:break-all;background:#0004;padding:2px 4px;border-radius:4px}
+a{color:#ffb3d6}
+nav.more{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+nav.more a{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-decoration:none}
+.meter{height:10px;background:#0f0b1a;border-radius:6px;overflow:hidden;margin-top:6px}
+.meter>div{height:100%;background:linear-gradient(90deg,#ff4fa3,#732982)}
+.capsule{border-top:1px solid var(--line);padding:10px 0}
+.capsule p{margin:0 0 4px;white-space:pre-wrap;word-break:break-word}
