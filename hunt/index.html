@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRIDE treasure hunt — find 12 words, take the wallet</title>
+<meta name="description" content="Twelve words are hidden across the PRIDE website, the blockchain and our Telegram channel. Put them together and the prize wallet is yours.">
+<meta property="og:title" content="PRIDE treasure hunt — find 12 words, take the wallet">
+<meta property="og:description" content="Twelve words hidden on the site, on Ethereum and in Telegram. First one to put them together takes the prize wallet.">
+<meta property="og:image" content="https://pride.aibyteconsult.com/og/pridesocial-og.jpg">
+<link rel="icon" href="https://pride.aibyteconsult.com/favicon.ico">
+<link rel="stylesheet" href="https://pride.aibyteconsult.com/campaign/common.css">
+</head>
+<body>
+<div class="bar"></div>
+<main>
+  <h1>The PRIDE treasure hunt</h1>
+  <p class="lead">A wallet with a prize is waiting. Its 12-word recovery phrase is split into pieces and hidden on our website, on the Ethereum blockchain and in our Telegram channel. Find all 12 words, put them in order, and the wallet is yours. First one wins. No sign-up, no payment.</p>
+
+  <div class="card">
+    <h2>The prize wallet</h2>
+    <div><a href="https://etherscan.io/address/0x488AbE0F1ce4B7824df3EEB9F635DDB3f3AE92C2" target="_blank" rel="noopener"><code>0x488AbE0F1ce4B7824df3EEB9F635DDB3f3AE92C2</code></a></div>
+    <div class="status" id="bal">Checking the balance...</div>
+    <div class="muted">The prize is whatever this wallet holds when you open it. The team loads it with PRIDE and some ETH, so the winner can pay the network fee to move it.</div>
+  </div>
+
+  <div class="card">
+    <h2>The clues</h2>
+    <p class="muted">All words come from the standard BIP39 English word list (2048 words). Where a clue gives a number, the word is the one at that position in the list, counting from 0.</p>
+    <ol>
+      <li><b>Words 1, 2 and 3</b> are right here:
+        <ul>
+          <li>Not a treat. Halloween's other option.</li>
+          <li>Tuesday night at the bar, ten questions, a team called "Absolutely Fabulous".</li>
+          <li>Oscar Wilde was one. So was James Baldwin. Not the books: the people who wrote them.</li>
+        </ul></li>
+      <li><b>Words 4, 5 and 6:</b> even robots know where to look on our website.</li>
+      <li><b>Words 7, 8 and 9</b> live on Ethereum. Divide each number by 2048 and keep the remainder:
+        <ul>
+          <li>Word 7: the block of the transaction in which the current PRIDE contract gave up its pause button forever.</li>
+          <li>Word 8: the address of the very first PRIDE contract (2019), read as one big number.</li>
+          <li>Word 9: the address of the current PRIDE contract, read as one big number.</li>
+        </ul></li>
+      <li><b>Words 10 and 11:</b> our <a href="https://pride.aibyteconsult.com/mission">mission</a> has a heartbeat. Look under its skin.</li>
+      <li><b>Word 12</b> is a riddle in the announcement post in the <a href="https://t.me/PRIDE_Cryptocurrency">PRIDE Telegram channel</a>. Stuck? The last word also carries a checksum, so only a few words of the list can fit.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>When you have all 12</h2>
+    <ul>
+      <li>Install a fresh wallet app (MetaMask, Rabby or Trust Wallet), choose "Import wallet" and type the 12 words in order.</li>
+      <li>The first account must be <code>0x488A...92C2</code>. If it is a different address, a word is wrong.</li>
+      <li>Send the prize to your own wallet right away: the first one to move it wins.</li>
+      <li>Tell us in the <a href="https://t.me/Pride_LGBTQ_Networks">PRIDE group</a> how you solved it. We will tell your story (without your name if you prefer).</li>
+    </ul>
+  </div>
+
+  <div class="card warn">
+    <h2>Stay safe</h2>
+    <ul>
+      <li>This phrase only opens the prize wallet. <b>Never type your own recovery phrase anywhere</b>, and never send it to anyone, including people who say they are from PRIDE.</li>
+      <li>The team will never ask you to pay anything to join the hunt or to get the prize.</li>
+    </ul>
+  </div>
+  <div id="nav"></div>
+</main>
+<script src="https://pride.aibyteconsult.com/campaign/common.js"></script>
+<script>
+document.getElementById("nav").innerHTML = PRIDE.nav("hunt");
+const PRIZE = "0x488abe0f1ce4b7824df3eeb9f635ddb3f3ae92c2";
+fetch("https://ethereum-rpc.publicnode.com", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify([
+  {jsonrpc:"2.0", id:1, method:"eth_getBalance", params:[PRIZE, "latest"]},
+  {jsonrpc:"2.0", id:2, method:"eth_call", params:[{to:PRIDE.TOKEN, data:"0x70a08231" + PRIZE.slice(2).padStart(64,"0")}, "latest"]}
+])}).then(r => r.json()).then(rs => {
+  const by = {}; rs.forEach(x => by[x.id] = x.result);
+  const eth = Number(BigInt(by[1] || "0x0") / 10n**12n) / 1e6;
+  const pride = BigInt(by[2] || "0x0") / 10n**18n;
+  document.getElementById("bal").textContent = (pride > 0n || eth > 0) ? `Right now: ${pride.toLocaleString("en-US")} PRIDE and ${eth} ETH.` : "The prize is being loaded. Start hunting now: the first one to solve it takes everything that arrives.";
+}).catch(() => { document.getElementById("bal").textContent = ""; });
+</script>
+</body>
+</html>

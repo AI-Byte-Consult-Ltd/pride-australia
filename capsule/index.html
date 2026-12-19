@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pride time capsule — a message on the blockchain</title>
+<meta name="description" content="For $5, write a message to your coming-out day, your partner or your younger self, stored on Ethereum forever.">
+<meta property="og:title" content="Pride time capsule — a message on the blockchain">
+<meta property="og:description" content="Write a message to your coming-out day, your partner or your younger self. $5, stored on Ethereum forever.">
+<meta property="og:image" content="https://pride.aibyteconsult.com/og/pridesocial-og.jpg">
+<link rel="icon" href="https://pride.aibyteconsult.com/favicon.ico">
+<link rel="stylesheet" href="https://pride.aibyteconsult.com/campaign/common.css">
+</head>
+<body>
+<div class="bar"></div>
+<main>
+  <h1>Pride time capsule</h1>
+  <p class="lead">Write a message to your coming-out day, your partner, your younger self or someone you lost. It goes into an Ethereum transaction and stays on the blockchain forever. Price: <b>$5 in ETH</b> <span id="eth"></span>, plus the network fee.</p>
+
+  <div class="card">
+    <h2>Your message</h2>
+    <textarea id="msg" maxlength="200" placeholder="To 17-year-old me: you were right to be yourself. — A."></textarea>
+    <div class="muted"><span id="cnt">0</span>/200 characters</div>
+    <div id="act"></div>
+    <div class="status" id="st"></div>
+  </div>
+
+  <div class="card warn">
+    <h2>Before you send</h2>
+    <ul>
+      <li>Everything on the blockchain is public and can never be deleted. Do not write anyone's private details, full name or address without their consent.</li>
+      <li>The message is stored in the transaction data. Anyone can read it on Etherscan; capsules that break our <a href="https://pride.aibyteconsult.com/guidelines">Community Guidelines</a> are not shown on this wall.</li>
+      <li>Pay from your own wallet (MetaMask, Trust Wallet, Rabby), never from an exchange.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Sent it another way?</h2>
+    <div class="muted">If your wallet sent the transaction with your message in its data field (it must start with <code>PRIDE CAPSULE: </code>), paste the transaction hash to add it to the wall.</div>
+    <input id="tx" placeholder="0x... transaction hash">
+    <button class="btn" id="check">Check and add</button>
+    <div class="status" id="st2"></div>
+  </div>
+
+  <div class="card">
+    <h2>The wall</h2>
+    <div id="wall" class="muted">Loading...</div>
+  </div>
+  <div id="nav"></div>
+</main>
+<script src="https://pride.aibyteconsult.com/campaign/common.js"></script>
+<script>
+const PREFIX = "PRIDE CAPSULE: ";
+let ethUsd = null;
+const msg = document.getElementById("msg");
+msg.oninput = () => document.getElementById("cnt").textContent = msg.value.length;
+function toHex(str){ return "0x" + Array.from(new TextEncoder().encode(str)).map(b => b.toString(16).padStart(2,"0")).join(""); }
+function weiFor(usd){ return BigInt(Math.ceil(usd / ethUsd * 1e6)) * 10n**12n; }
+function setup(){
+  const act = document.getElementById("act");
+  if (window.ethereum){
+    act.innerHTML = '<button class="btn primary" id="send">Send capsule ($5)</button>';
+    document.getElementById("send").onclick = send;
+  } else if (PRIDE.MOBILE){
+    act.innerHTML = '<div class="status">To send, open this page inside your wallet app:</div>' + PRIDE.openInWallet("capsule");
+  } else {
+    act.innerHTML = '<div class="status">Install a wallet extension (MetaMask or Rabby) to send, or open this page on your phone inside MetaMask or Trust Wallet.</div>';
+  }
+}
+async function submit(tx, st){
+  for (let i = 0; i < 20; i++){
+    const r = await PRIDE.api({a:"capsule", tx});
+    if (r.ok){ PRIDE.setStatus(st, "Your capsule is on the blockchain and on the wall. Thank you! Share it: " + "https://etherscan.io/tx/" + tx, "ok"); load(); return; }
+    if (!/not found yet|not confirmed yet/.test(r.error || "")){ PRIDE.setStatus(st, r.error || "Something went wrong.", "bad"); return; }
+    PRIDE.setStatus(st, "Waiting for the network to confirm your transaction... (" + (i+1) + ")");
+    await new Promise(res => setTimeout(res, 15000));
+  }
+  PRIDE.setStatus(st, "Still not confirmed. Paste the transaction hash below later to add it to the wall: " + tx, "bad");
+}
+async function send(){
+  const st = document.getElementById("st");
+  const text = msg.value.trim();
+  if (!text){ PRIDE.setStatus(st, "Write your message first.", "bad"); return; }
+  if (!ethUsd){ PRIDE.setStatus(st, "Loading the ETH price, try again in a second.", "bad"); return; }
+  try {
+    const {eth, acc} = await PRIDE.wallet();
+    PRIDE.setStatus(st, "Confirm the transaction in your wallet...");
+    const tx = await eth.request({method:"eth_sendTransaction", params:[{from:acc, to:PRIDE.TEAM, value:"0x" + weiFor(5.05).toString(16), data:toHex(PREFIX + text)}]});
+    PRIDE.setStatus(st, "Sent. Waiting for confirmation...");
+    submit(tx, st);
+  } catch(e){ PRIDE.setStatus(st, (e && e.message) || "Cancelled.", "bad"); }
+}
+document.getElementById("check").onclick = () => {
+  const tx = document.getElementById("tx").value.trim();
+  submit(tx, document.getElementById("st2"));
+};
+async function load(){
+  try {
+    const s = await PRIDE.api({a:"state"});
+    const w = document.getElementById("wall");
+    if (!s.ok) return;
+    w.innerHTML = s.capsules.length ? s.capsules.map(c => `<div class="capsule"><p>${PRIDE.esc(c.message)}</p><div class="muted">${new Date(c.at).toLocaleDateString()} · <a href="https://etherscan.io/tx/${c.tx}" target="_blank" rel="noopener">on Etherscan</a></div></div>`).join("") : "No capsules yet. Be the first.";
+  } catch(e){}
+}
+fetch("https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd").then(r => r.json()).then(j => {
+  ethUsd = j.ethereum.usd; document.getElementById("eth").textContent = "(about " + (Math.ceil(5.05 / ethUsd * 1e6) / 1e6) + " ETH)";
+}).catch(() => {});
+document.getElementById("nav").innerHTML = PRIDE.nav("capsule");
+setup(); load();
+</script>
+</body>
+</html>
