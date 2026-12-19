@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buy PRIDE packages — direct from the team</title>
+<meta name="description" content="Fixed-price PRIDE (LGBTQ) token packages, paid in USDT or ETH, sent from the team wallet.">
+<meta property="og:title" content="Buy PRIDE packages — direct from the team">
+<meta property="og:description" content="S, M, L packages. Pay in USDT or ETH from your own wallet, get PRIDE to the same address.">
+<meta property="og:image" content="https://pride.aibyteconsult.com/og/pridesocial-og.jpg">
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root{--bg:#0f0b1a;--card:#1b1530;--line:#2f2650;--text:#f3f0ff;--muted:#b4abd6;--accent:#ff4fa3;--ok:#3ddc97}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  .bar{height:6px;background:linear-gradient(90deg,#e40303,#ff8c00,#ffed00,#008026,#24408e,#732982)}
+  main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+  h1{font-size:28px;margin:8px 0 4px}
+  p.lead{color:var(--muted);margin:0 0 20px}
+  .packs{display:grid;gap:14px}
+  .pack{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .pack.sel{border-color:var(--accent)}
+  .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .name{font-weight:700;font-size:20px}
+  .amt{font-size:18px}
+  .price{font-weight:700;font-size:22px;color:var(--accent)}
+  .bonus{color:var(--ok);font-size:14px}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  a.btn,button.btn{appearance:none;border:0;border-radius:10px;padding:11px 14px;font:600 15px system-ui,sans-serif;cursor:pointer;text-decoration:none;color:#fff;background:#3a2f63}
+  .btn.primary{background:var(--accent)}
+  .btn:disabled{opacity:.5;cursor:default}
+  details{margin-top:10px;color:var(--muted)}
+  details img{background:#fff;border-radius:8px;width:180px;height:180px;image-rendering:pixelated;margin-top:8px}
+  code{word-break:break-all;background:#0002;padding:2px 4px;border-radius:4px}
+  .status{margin-top:10px;font-size:14px;color:var(--muted)}
+  .status.ok{color:var(--ok)}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:20px}
+  .box h2{font-size:18px;margin:0 0 8px}
+  .box ul{margin:0;padding-left:20px}
+  .warn{border-color:#7a5a00;background:#2a2108}
+  a{color:#ffb3d6}
+  small{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<main>
+  <h1>PRIDE packages, direct from the team</h1>
+  <p class="lead">Fixed price, no Uniswap. Pay from your own wallet: PRIDE is sent back to the same address you paid from. Open until Sunday, 21 December 2026, 23:59 (Sofia time).</p>
+
+  <div class="packs" id="packs"></div>
+
+  <div class="box">
+    <h2>How it works</h2>
+    <ul>
+      <li>Tap a package and confirm the payment in your wallet. That is all.</li>
+      <li>Payment: USDT or ETH on the Ethereum network only.</li>
+      <li>The team sends PRIDE from its wallet to the address that paid, usually within 12 hours.</li>
+      <li>Token: PRIDE (LGBTQ), ERC-20, contract <a href="https://etherscan.io/token/0x7Cb97A776A49E272BaccAd31396405a94f3Fb3f8" target="_blank" rel="noopener"><code>0x7Cb97A776A49E272BaccAd31396405a94f3Fb3f8</code></a>. Add it to your wallet as a custom token to see it.</li>
+      <li>Team wallet (receives payment, sends PRIDE): <a href="https://etherscan.io/address/0x523da324Fe038360fe08799c2bb3e9B5172BfDcC" target="_blank" rel="noopener"><code>0x523da324Fe038360fe08799c2bb3e9B5172BfDcC</code></a></li>
+    </ul>
+  </div>
+
+  <div class="box warn">
+    <h2>Please read before you pay</h2>
+    <ul>
+      <li><b>Do not pay from an exchange</b> (Binance, Coinbase, etc.). The exchange address is not yours, so the PRIDE would be lost. Use MetaMask, Trust Wallet, Rabby or any wallet you control.</li>
+      <li>There is no real liquidity in the Uniswap pool right now, so you cannot quickly sell PRIDE on the market.</li>
+      <li>No promises of price growth, returns or listings.</li>
+      <li>This is not an investment offer. You buy at your own risk.</li>
+    </ul>
+  </div>
+
+  <p><small>Questions: <a href="https://t.me/Pride_LGBTQ_Networks">PRIDE group on Telegram</a>. Alexander Lunin, AI Byte Consult.</small></p>
+</main>
+
+<script>
+const TO = "0x523da324Fe038360fe08799c2bb3e9B5172BfDcC";
+const USDT = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
+const PACKS = [
+  {id:"s", name:"S", usd:25,  pride:"250,000,000",   bonus:""},
+  {id:"m", name:"M", usd:50,  pride:"600,000,000",   bonus:"+20% bonus"},
+  {id:"l", name:"L", usd:100, pride:"1,500,000,000", bonus:"+50% bonus"},
+];
+let ethUsd = null;
+
+function hex(n){ return "0x" + BigInt(n).toString(16); }
+function usdtData(usd){
+  const amount = BigInt(usd) * 1000000n;
+  return "0xa9059cbb" + TO.slice(2).toLowerCase().padStart(64,"0") + amount.toString(16).padStart(64,"0");
+}
+function ethAmount(usd){ return ethUsd ? Math.ceil(usd / ethUsd * 1e5) / 1e5 : null; }
+function weiOf(eth){ return BigInt(Math.round(eth * 1e5)) * 10n**13n; }
+
+function render(){
+  const sel = new URLSearchParams(location.search).get("p");
+  const root = document.getElementById("packs");
+  root.innerHTML = "";
+  for (const p of PACKS){
+    const eth = ethAmount(p.usd);
+    const mmUsdt = `https://metamask.app.link/send/${USDT}@1/transfer?address=${TO}&uint256=${p.usd}e6`;
+    const twUsdt = `https://link.trustwallet.com/send?asset=c60_t${USDT}&address=${TO}&amount=${p.usd}`;
+    const mmEth = eth ? `https://metamask.app.link/send/${TO}@1?value=${weiOf(eth).toString()}` : "";
+    const twEth = eth ? `https://link.trustwallet.com/send?coin=60&address=${TO}&amount=${eth}` : "";
+    const el = document.createElement("div");
+    el.className = "pack" + (sel === p.id ? " sel" : "");
+    el.id = "pack-" + p.id;
+    el.innerHTML = `
+      <div class="head">
+        <div><div class="name">Package ${p.name}</div><div class="amt">${p.pride} PRIDE ${p.bonus ? `<span class="bonus">${p.bonus}</span>` : ""}</div></div>
+        <div class="price">$${p.usd}</div>
+      </div>
+      <div class="btns">
+        <button class="btn primary" data-act="usdt" data-id="${p.id}">Pay ${p.usd} USDT</button>
+        <button class="btn" data-act="eth" data-id="${p.id}" ${eth ? "" : "disabled"}>${eth ? `Pay ${eth} ETH` : "ETH price loading…"}</button>
+      </div>
+      <div class="btns">
+        <a class="btn" href="${mmUsdt}">MetaMask app · USDT</a>
+        <a class="btn" href="${twUsdt}">Trust Wallet · USDT</a>
+        ${eth ? `<a class="btn" href="${mmEth}">MetaMask app · ETH</a><a class="btn" href="${twEth}">Trust Wallet · ETH</a>` : ""}
+      </div>
+      <details><summary>Another wallet or a QR code</summary>
+        <div>Send exactly <b>${p.usd} USDT</b> (ERC-20, Ethereum)${eth ? ` or <b>${eth} ETH</b>` : ""} to <code>${TO}</code>.</div>
+        <img src="qr-usdt-${p.id}.png" alt="QR code: ${p.usd} USDT to the team wallet">
+        <div><small>Scan with your wallet app: USDT amount is filled in.</small></div>
+      </details>
+      <div class="status" id="st-${p.id}"></div>`;
+    root.appendChild(el);
+  }
+  if (sel) document.getElementById("pack-" + sel)?.scrollIntoView({block:"center"});
+}
+
+async function pay(act, id){
+  const p = PACKS.find(x => x.id === id);
+  const st = document.getElementById("st-" + id);
+  const eth = window.ethereum;
+  if (!eth){
+    st.textContent = "No wallet found in this browser. Use the MetaMask or Trust Wallet buttons below, or the QR code.";
+    return;
+  }
+  try {
+    st.className = "status"; st.textContent = "Confirm in your wallet…";
+    const [from] = await eth.request({method:"eth_requestAccounts"});
+    const chain = await eth.request({method:"eth_chainId"});
+    if (chain !== "0x1") await eth.request({method:"wallet_switchEthereumChain", params:[{chainId:"0x1"}]});
+    const tx = act === "usdt"
+      ? {from, to: USDT, data: usdtData(p.usd), value: "0x0"}
+      : {from, to: TO, value: hex(weiOf(ethAmount(p.usd)))};
+    const hash = await eth.request({method:"eth_sendTransaction", params:[tx]});
+    st.className = "status ok";
+    st.innerHTML = `Payment sent. PRIDE will arrive at <code>${from}</code>. <a href="https://etherscan.io/tx/${hash}" target="_blank" rel="noopener">View on Etherscan</a>`;
+  } catch (e){
+    st.className = "status";
+    st.textContent = "Not sent: " + (e && e.message ? e.message : e);
+  }
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]");
+  if (b) pay(b.dataset.act, b.dataset.id);
+});
+
+render();
+fetch("https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd")
+  .then(r => r.json()).then(j => { ethUsd = j.ethereum.usd; render(); }).catch(() => {});
+</script>
+</body>
+</html>
