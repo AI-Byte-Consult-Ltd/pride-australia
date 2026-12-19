@@ -95,6 +95,7 @@ function ethAmount(usd){ return ethUsd ? Math.ceil(usd / ethUsd * 1e5) / 1e5 : n
 function weiOf(eth){ return BigInt(Math.round(eth * 1e5)) * 10n**13n; }
 
 const MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const ANDROID = /Android/i.test(navigator.userAgent);
 let HAS = !!window.ethereum;
 function render(){
   const sel = new URLSearchParams(location.search).get("p");
@@ -102,11 +103,15 @@ function render(){
   root.innerHTML = "";
   for (const p of PACKS){
     const eth = ethAmount(p.usd);
-    const mmUsdt = `metamask://send/${USDT}@1/transfer?address=${TO}&uint256=${p.usd}e6`;
-    const twUsdt = `trust://send?asset=c60_t${USDT}&address=${TO}&amount=${p.usd}`;
+    const mmPath = `send/${USDT}@1/transfer?address=${TO}&uint256=${p.usd}e6`;
+    const twPath = `send?asset=c60_t${USDT}&address=${TO}&amount=${p.usd}`;
+    const mmEthPath = eth ? `send/${TO}@1?value=${weiOf(eth).toString()}` : "";
+    const twEthPath = eth ? `send?coin=60&address=${TO}&amount=${eth}` : "";
+    const mm = path => ANDROID ? `intent://${path}#Intent;scheme=metamask;package=io.metamask;end` : `https://metamask.app.link/${path}`;
+    const tw = path => ANDROID ? `intent://${path}#Intent;scheme=trust;package=com.wallet.crypto.trustapp;end` : `https://link.trustwallet.com/${path}`;
+    const mmUsdt = mm(mmPath), twUsdt = tw(twPath);
     const anyUsdt = `ethereum:${USDT}@1/transfer?address=${TO}&uint256=${p.usd * 1000000}`;
-    const mmEth = eth ? `metamask://send/${TO}@1?value=${weiOf(eth).toString()}` : "";
-    const twEth = eth ? `trust://send?coin=60&address=${TO}&amount=${eth}` : "";
+    const mmEth = eth ? mm(mmEthPath) : "", twEth = eth ? tw(twEthPath) : "";
     const el = document.createElement("div");
     el.className = "pack" + (sel === p.id ? " sel" : "");
     el.id = "pack-" + p.id;
@@ -120,7 +125,9 @@ function render(){
         <button class="btn" data-act="eth" data-id="${p.id}" ${eth ? "" : "disabled"}>${eth ? `Pay ${eth} ETH` : "ETH price loading…"}</button>
       </div>
       <div class="status" id="st-${p.id}"></div>` : ""}
-      ${!HAS && MOBILE ? `<div class="hint">Tap your wallet app, the payment opens filled in, confirm:</div>
+      ${!HAS && MOBILE ? `<div class="hint"><b>Easiest on a phone:</b> tap "Copy address", open your wallet, choose Send → USDT (Ethereum), paste the address, enter <b>${p.usd}</b>, confirm.</div>
+      <div class="btns"><button class="btn primary" data-copy="${TO}">Copy address</button><button class="btn" data-copy="${p.usd}">Copy amount ${p.usd}</button></div>
+      <div class="hint">Or try opening your wallet with the payment filled in. If nothing happens inside Telegram, tap ⋮ / ⋯ at the top and choose "Open in browser", then tap again.</div>
       <div class="btns">
         <a class="btn primary" href="${mmUsdt}">MetaMask · ${p.usd} USDT</a>
         <a class="btn primary" href="${twUsdt}">Trust Wallet · ${p.usd} USDT</a>
@@ -167,11 +174,18 @@ async function pay(act, id){
   }
 }
 
+async function copyText(v){
+  try { await navigator.clipboard.writeText(v); return true; } catch (e) {}
+  const ta = document.createElement("textarea"); ta.value = v; ta.setAttribute("readonly",""); ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, v.length);
+  let ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+  ta.remove(); return ok;
+}
 document.addEventListener("click", e => {
   const b = e.target.closest("button[data-act]");
   if (b) pay(b.dataset.act, b.dataset.id);
   const c = e.target.closest("button[data-copy]");
-  if (c) navigator.clipboard.writeText(c.dataset.copy).then(() => { const t = c.textContent; c.textContent = "Copied"; setTimeout(() => c.textContent = t, 1500); });
+  if (c) copyText(c.dataset.copy).then(ok => { const t = c.textContent; c.textContent = ok ? "Copied ✓" : "Copy failed: long-press the address"; setTimeout(() => c.textContent = t, 1800); });
 });
 
 render();
