@@ -29,8 +29,9 @@
   a.btn,button.btn{appearance:none;border:0;border-radius:10px;padding:11px 14px;font:600 15px system-ui,sans-serif;cursor:pointer;text-decoration:none;color:#fff;background:#3a2f63}
   .btn.primary{background:var(--accent)}
   .btn:disabled{opacity:.5;cursor:default}
-  details{margin-top:10px;color:var(--muted)}
-  details img{background:#fff;border-radius:8px;width:180px;height:180px;image-rendering:pixelated;margin-top:8px}
+  .manual{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+  .manual img{background:#fff;border-radius:8px;image-rendering:pixelated}
+  .manual>div{flex:1;min-width:220px}
   code{word-break:break-all;background:#0002;padding:2px 4px;border-radius:4px}
   .status{margin-top:10px;font-size:14px;color:var(--muted)}
   .status.ok{color:var(--ok)}
@@ -53,7 +54,7 @@
   <div class="box">
     <h2>How it works</h2>
     <ul>
-      <li>Tap a package and confirm the payment in your wallet. That is all.</li>
+      <li>Phone: tap "Open MetaMask" or "Open Trust Wallet" under your package, then confirm. Computer: scan the QR code with your phone wallet, or use "Pay" if you have a wallet extension.</li>
       <li>Payment: USDT or ETH on the Ethereum network only.</li>
       <li>The team sends PRIDE from its wallet to the address that paid, usually within 12 hours.</li>
       <li>Token: PRIDE (LGBTQ), ERC-20, contract <a href="https://etherscan.io/token/0x7Cb97A776A49E272BaccAd31396405a94f3Fb3f8" target="_blank" rel="noopener"><code>0x7Cb97A776A49E272BaccAd31396405a94f3Fb3f8</code></a>. Add it to your wallet as a custom token to see it.</li>
@@ -98,10 +99,11 @@ function render(){
   root.innerHTML = "";
   for (const p of PACKS){
     const eth = ethAmount(p.usd);
-    const mmUsdt = `https://metamask.app.link/send/${USDT}@1/transfer?address=${TO}&uint256=${p.usd}e6`;
-    const twUsdt = `https://link.trustwallet.com/send?asset=c60_t${USDT}&address=${TO}&amount=${p.usd}`;
-    const mmEth = eth ? `https://metamask.app.link/send/${TO}@1?value=${weiOf(eth).toString()}` : "";
-    const twEth = eth ? `https://link.trustwallet.com/send?coin=60&address=${TO}&amount=${eth}` : "";
+    const mmUsdt = `metamask://send/${USDT}@1/transfer?address=${TO}&uint256=${p.usd}e6`;
+    const twUsdt = `trust://send?asset=c60_t${USDT}&address=${TO}&amount=${p.usd}`;
+    const anyUsdt = `ethereum:${USDT}@1/transfer?address=${TO}&uint256=${p.usd * 1000000}`;
+    const mmEth = eth ? `metamask://send/${TO}@1?value=${weiOf(eth).toString()}` : "";
+    const twEth = eth ? `trust://send?coin=60&address=${TO}&amount=${eth}` : "";
     const el = document.createElement("div");
     el.className = "pack" + (sel === p.id ? " sel" : "");
     el.id = "pack-" + p.id;
@@ -115,15 +117,20 @@ function render(){
         <button class="btn" data-act="eth" data-id="${p.id}" ${eth ? "" : "disabled"}>${eth ? `Pay ${eth} ETH` : "ETH price loading…"}</button>
       </div>
       <div class="btns">
-        <a class="btn" href="${mmUsdt}">MetaMask app · USDT</a>
-        <a class="btn" href="${twUsdt}">Trust Wallet · USDT</a>
-        ${eth ? `<a class="btn" href="${mmEth}">MetaMask app · ETH</a><a class="btn" href="${twEth}">Trust Wallet · ETH</a>` : ""}
+        <a class="btn" href="${mmUsdt}">Open MetaMask · USDT</a>
+        <a class="btn" href="${twUsdt}">Open Trust Wallet · USDT</a>
+        <a class="btn" href="${anyUsdt}">Other wallet app · USDT</a>
+        ${eth ? `<a class="btn" href="${mmEth}">Open MetaMask · ETH</a><a class="btn" href="${twEth}">Open Trust Wallet · ETH</a>` : ""}
       </div>
-      <details><summary>Another wallet or a QR code</summary>
-        <div>Send exactly <b>${p.usd} USDT</b> (ERC-20, Ethereum)${eth ? ` or <b>${eth} ETH</b>` : ""} to <code>${TO}</code>.</div>
-        <img src="qr-usdt-${p.id}.png" alt="QR code: ${p.usd} USDT to the team wallet">
-        <div><small>Scan with your wallet app: USDT amount is filled in.</small></div>
-      </details>
+      <div class="manual">
+        <img src="qr-usdt-${p.id}.png" alt="QR code: ${p.usd} USDT to the team wallet" width="160" height="160">
+        <div>
+          <div>On a computer: scan this QR with your phone wallet (USDT amount is filled in).</div>
+          <div style="margin-top:8px">Or send manually: <b>${p.usd} USDT</b> (ERC-20, Ethereum)${eth ? ` or <b>${eth} ETH</b>` : ""} to</div>
+          <code>${TO}</code>
+          <div class="btns"><button class="btn" data-copy="${TO}">Copy address</button><button class="btn" data-copy="${p.usd}">Copy amount</button></div>
+        </div>
+      </div>
       <div class="status" id="st-${p.id}"></div>`;
     root.appendChild(el);
   }
@@ -135,7 +142,7 @@ async function pay(act, id){
   const st = document.getElementById("st-" + id);
   const eth = window.ethereum;
   if (!eth){
-    st.textContent = "No wallet found in this browser. Use the MetaMask or Trust Wallet buttons below, or the QR code.";
+    st.textContent = "No wallet in this browser (normal inside Telegram). Tap \"Open MetaMask\" or \"Open Trust Wallet\" below, or scan the QR code.";
     return;
   }
   try {
@@ -158,6 +165,8 @@ async function pay(act, id){
 document.addEventListener("click", e => {
   const b = e.target.closest("button[data-act]");
   if (b) pay(b.dataset.act, b.dataset.id);
+  const c = e.target.closest("button[data-copy]");
+  if (c) navigator.clipboard.writeText(c.dataset.copy).then(() => { const t = c.textContent; c.textContent = "Copied"; setTimeout(() => c.textContent = t, 1500); });
 });
 
 render();
