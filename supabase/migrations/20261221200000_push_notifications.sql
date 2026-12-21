@@ -129,7 +129,10 @@ BEGIN
     WHERE q.id = ANY (_ids)
       AND q.created_at > now() - interval '6 hours'
       AND NOT n.is_read
-      AND NOT is_blocked_between(n.recipient_id, n.sender_id);
+      AND NOT EXISTS (
+        SELECT 1 FROM user_blocks b
+        WHERE (b.blocker_id = n.recipient_id AND b.blocked_id = n.sender_id)
+           OR (b.blocker_id = n.sender_id AND b.blocked_id = n.recipient_id));
 END;
 $$;
 REVOKE EXECUTE ON FUNCTION public.push_take(text, integer) FROM PUBLIC;
