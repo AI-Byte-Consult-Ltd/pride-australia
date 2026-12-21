@@ -31,6 +31,7 @@ import {
   ImageIcon,
   Trash2,
 } from 'lucide-react';
+import PushSettingsCard from '@/components/PushSettingsCard';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -328,6 +329,8 @@ const SettingsPage = () => {
                     </div>
                   </CardContent>
                 </Card>
+
+                <PushSettingsCard />
 
                 {/* Avatar & Banner Card */}
                 <Card>

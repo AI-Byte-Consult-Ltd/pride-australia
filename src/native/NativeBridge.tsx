@@ -6,7 +6,9 @@ import { Browser } from "@capacitor/browser";
 import { Network } from "@capacitor/network";
 import { SplashScreen } from "@capacitor/splash-screen";
 import { WifiOff } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 import { isNativeApp, SITE_ORIGIN } from "@/lib/platform";
+import { initPush, registerPush, unregisterPush } from "@/native/push";
 
 /** Screens where the Android back button leaves the app instead of going back. */
 const ROOT_PATHS = new Set(["/", "/app-start", "/dashboard"]);
@@ -46,6 +48,8 @@ let started = false;
 const NativeBridgeInner = () => {
   const navigate = useNavigate();
   const [offline, setOffline] = useState(false);
+  const { user, loading } = useAuth();
+  const userId = user?.id;
 
   // First launch of this process (the start screen itself is chosen in main.tsx).
   useEffect(() => {
@@ -54,7 +58,14 @@ const NativeBridgeInner = () => {
     // light status bar icons on the dark app background
     void SystemBars.setStyle({ style: SystemBarsStyle.Dark }).catch(() => undefined);
     void SplashScreen.hide().catch(() => undefined);
-  }, []);
+    initPush(navigate).catch((error) => console.error("Push setup failed:", error));
+  }, [navigate]);
+
+  // Push notifications follow the account: this phone is registered after sign-in, forgotten after sign-out.
+  useEffect(() => {
+    if (loading) return;
+    (userId ? registerPush() : unregisterPush()).catch((error) => console.error("Push registration failed:", error));
+  }, [userId, loading]);
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
