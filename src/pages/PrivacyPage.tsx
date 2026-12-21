@@ -204,6 +204,12 @@ const PrivacyPage = () => {
                     services.
                   </li>
                   <li>
+                    <strong>Push notifications (Android app):</strong> if you allow them, we store a notification token
+                    for your phone and send notifications through Google Firebase Cloud Messaging. They contain the
+                    name of the person and the type of activity, never the text of posts or replies. You can turn them
+                    off in Settings; the token is deleted when you sign out or delete your account.
+                  </li>
+                  <li>
                     <strong>Legal and safety:</strong> to comply with law, respond to lawful requests, protect users,
                     investigate fraud/abuse, and enforce our terms.
                   </li>

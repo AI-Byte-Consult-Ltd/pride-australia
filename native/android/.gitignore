@@ -104,3 +104,6 @@ app/src/main/res/xml/config.xml
 keystore.properties
 *.keystore
 *.jks
+
+# Firebase config of the app (push notifications): Firebase console, project aquaterra-play
+app/google-services.json

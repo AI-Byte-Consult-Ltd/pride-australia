@@ -738,6 +738,11 @@ export type Database = {
         Args: { _referral_code: string; _referred_user_id: string }
         Returns: boolean
       }
+      push_register: {
+        Args: { _lang?: string; _platform?: string; _token: string }
+        Returns: undefined
+      }
+      push_unregister: { Args: { _token: string }; Returns: undefined }
       spend_coins_for_change: {
         Args: { _change_type: string; _user_id: string }
         Returns: boolean
