@@ -1,7 +1,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import PageSEO from '@/components/PageSEO';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Layout from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -24,11 +24,11 @@ import {
   Coins,
   Loader2,
   X,
-  Sparkles,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { useBackClose } from '@/lib/backStack';
 import type { Database } from '@/integrations/supabase/types';
 
 interface PostReply {
@@ -139,6 +139,7 @@ const DashboardPage = () => {
   const [posts, setPosts] = useState<PostWithProfile[]>([]);
   const [isPosting, setIsPosting] = useState(false);
   const [isLoadingPosts, setIsLoadingPosts] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [userProfile, setUserProfile] = useState<Profile | null>(null);
   const [likingPostId, setLikingPostId] = useState<string | null>(null);
   const [echoingPostId, setEchoingPostId] = useState<string | null>(null);
@@ -159,12 +160,14 @@ const DashboardPage = () => {
   const [hasMorePosts, setHasMorePosts] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   // Read by realtime handlers, which are subscribed once
-  const feedFilterRef = useRef({ feedMode, hashtagFilter, followingIds });
-  feedFilterRef.current = { feedMode, hashtagFilter, followingIds };
+  const feedFilterRef = useRef({ feedMode, hashtagFilter, followingIds, loadedCount: posts.length });
+  feedFilterRef.current = { feedMode, hashtagFilter, followingIds, loadedCount: posts.length };
   const [isLoadingFollowing, setIsLoadingFollowing] = useState(false);
   const { toast } = useToast();
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const linkedPostId = searchParams.get('post');
 
   useEffect(() => {
     if (!loading && !user) navigate('/login');
@@ -181,8 +184,10 @@ const DashboardPage = () => {
     if (error || !data) {
       setPosts([]);
       setHasMorePosts(false);
+      setLoadFailed(true);
     } else {
       setPosts(data.map(toFeedPost));
+      setLoadFailed(false);
       setHasMorePosts(data.length === FEED_PAGE_SIZE);
     }
     setIsLoadingPosts(false);
@@ -191,13 +196,15 @@ const DashboardPage = () => {
   const loadMorePosts = async () => {
     if (!user || isLoadingMore || posts.length === 0) return;
     setIsLoadingMore(true);
-    const { data } = await supabase.rpc('get_feed', {
+    const { data, error } = await supabase.rpc('get_feed', {
       _mode: feedMode,
       _limit: FEED_PAGE_SIZE,
       _hashtag: hashtagFilter || undefined,
       _before: posts[posts.length - 1].feed_time,
     });
-    if (data) {
+    if (error) {
+      toast({ title: 'Error', description: 'Could not load more posts.', variant: 'destructive' });
+    } else if (data) {
       setPosts((prev) => {
         const seen = new Set(prev.map((p) => p.id));
         return [...prev, ...data.map(toFeedPost).filter((p) => !seen.has(p.id))];
@@ -209,6 +216,17 @@ const DashboardPage = () => {
 
   const removeUserFromFeed = (blockedUserId: string) => {
     setPosts((prev) => prev.filter((p) => p.user_id !== blockedUserId && p.echoed_by_user_id !== blockedUserId));
+    setReplies((prev) => prev.filter((r) => r.user_id !== blockedUserId));
+  };
+
+  const updatePost = (postId: string, change: (post: PostWithProfile) => Partial<PostWithProfile>) => {
+    setPosts((prev) =>
+      prev.map((post) => ((post.original_post_id || post.id) === postId ? { ...post, ...change(post) } : post))
+    );
+  };
+
+  const removePostFromFeed = (postId: string) => {
+    setPosts((prev) => prev.filter((p) => (p.original_post_id || p.id) !== postId));
   };
 
   const fetchFollowing = useCallback(async () => {
@@ -258,10 +276,7 @@ const DashboardPage = () => {
       const newPostData = payload.new as {
         id: string;
         content: string;
-        created_at: string;
         user_id: string;
-        sticker: string | null;
-        image_url: string | null;
       };
       const filters = feedFilterRef.current;
       if (filters.hashtagFilter && !newPostData.content.toLowerCase().includes(filters.hashtagFilter)) return;
@@ -272,86 +287,39 @@ const DashboardPage = () => {
       ) {
         return;
       }
-      const { data: profileData } = await supabase
-        .from('profiles')
-      .select('display_name, username, avatar_url')
-        .eq('user_id', newPostData.user_id)
-        .maybeSingle();
-      const newPost: PostWithProfile = {
-        ...newPostData,
-        author_name: profileData?.display_name || 'Anonymous',
-        author_username: profileData?.username || null,
-        author_avatar: profileData?.avatar_url || null,
-        like_count: 0,
-        user_has_liked: false,
-        reply_count: 0,
-        echo_count: 0,
-        user_has_echoed: false,
-        sticker: newPostData.sticker || null,
-        image_url: newPostData.image_url || null,
-        original_post_id: newPostData.id,
-        feed_time: newPostData.created_at,
-      };
+      // Read it through the feed, which leaves out blocked people
+      const { data: rows } = await supabase.rpc('get_feed', {
+        _mode: 'author',
+        _author: newPostData.user_id,
+        _limit: 5,
+      });
+      const row = rows?.find((r) => r.post_id === newPostData.id);
+      if (!row) return;
+      const newPost = toFeedPost(row);
       setPosts((prev) => (prev.some((p) => p.id === newPost.id) ? prev : [newPost, ...prev]));
     });
     postsChannel.subscribe();
 
+    // Other people's likes and echoes. Our own are applied right away in the handlers below.
+    // Removals carry no post id (the tables publish only the primary key), so they show up on the next load.
     const likesChannel = supabase.channel('likes-channel');
-    likesChannel.on('postgres_changes', { event: '*', schema: 'public', table: 'post_likes' }, (payload) => {
-      const postId = (payload.new as { post_id?: string })?.post_id || (payload.old as { post_id?: string })?.post_id;
-      const likeUserId = (payload.new as { user_id?: string })?.user_id;
-      if (!postId) return;
-      setPosts((prev) =>
-        prev.map((post) => {
-          const actualPostId = post.original_post_id || post.id;
-          if (actualPostId !== postId) return post;
-          if (payload.eventType === 'INSERT') {
-            return {
-              ...post,
-              like_count: post.like_count + 1,
-              user_has_liked: likeUserId === user.id ? true : post.user_has_liked,
-            };
-          }
-          if (payload.eventType === 'DELETE') {
-            return {
-              ...post,
-              like_count: Math.max(0, post.like_count - 1),
-              user_has_liked: likeUserId === user.id ? false : post.user_has_liked,
-            };
-          }
-          return post;
-        })
-      );
+    likesChannel.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'post_likes' }, (payload) => {
+      const like = payload.new as { post_id: string; user_id: string };
+      if (like.user_id === user.id) return;
+      updatePost(like.post_id, (post) => ({ like_count: post.like_count + 1 }));
     });
     likesChannel.subscribe();
 
     const echoesChannel = supabase.channel('echoes-channel');
-    echoesChannel.on('postgres_changes', { event: '*', schema: 'public', table: 'post_echoes' }, (payload) => {
-      const postId = (payload.new as { post_id?: string })?.post_id || (payload.old as { post_id?: string })?.post_id;
-      const echoUserId = (payload.new as { user_id?: string })?.user_id;
-      if (!postId) return;
-      setPosts((prev) =>
-        prev.map((post) => {
-          const actualPostId = post.original_post_id || post.id;
-          if (actualPostId !== postId) return post;
-          if (payload.eventType === 'INSERT') {
-            return {
-              ...post,
-              echo_count: post.echo_count + 1,
-              user_has_echoed: echoUserId === user.id ? true : post.user_has_echoed,
-            };
-          }
-          if (payload.eventType === 'DELETE') {
-            return {
-              ...post,
-              echo_count: Math.max(0, post.echo_count - 1),
-              user_has_echoed: echoUserId === user.id ? false : post.user_has_echoed,
-            };
-          }
-          return post;
-        })
-      );
-      if (payload.eventType === 'INSERT' || payload.eventType === 'DELETE') fetchPosts();
+    echoesChannel.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'post_echoes' }, (payload) => {
+      const echo = payload.new as { post_id: string; user_id: string };
+      if (echo.user_id === user.id) return;
+      // Reloading would drop the pages the reader has already opened further down
+      if (feedFilterRef.current.loadedCount > FEED_PAGE_SIZE) {
+        updatePost(echo.post_id, (post) => ({ echo_count: post.echo_count + 1 }));
+      } else {
+        void fetchPosts();
+      }
     });
     echoesChannel.subscribe();
 
@@ -407,15 +375,18 @@ const DashboardPage = () => {
   };
 
   // Fetch replies for thread
-  const openReplyThread = async (post: PostWithProfile) => {
+  const openReplyThread = useCallback(async (post: PostWithProfile) => {
     setReplyingToPost(post);
     setIsLoadingReplies(true);
     const postId = post.original_post_id || post.id;
-    const { data: repliesData } = await supabase
+    const { data: repliesData, error: repliesError } = await supabase
       .from('post_replies')
       .select('id, content, created_at, user_id')
       .eq('post_id', postId)
       .order('created_at', { ascending: true });
+    if (repliesError) {
+      toast({ title: 'Error', description: 'Could not load replies.', variant: 'destructive' });
+    }
     if (repliesData && repliesData.length > 0) {
       const userIds = [...new Set(repliesData.map((r) => r.user_id))];
       const { data: profilesData } = await supabase
@@ -436,7 +407,39 @@ const DashboardPage = () => {
       setReplies([]);
     }
     setIsLoadingReplies(false);
+  }, [toast]);
+
+  const closeReplyThread = () => {
+    setReplyingToPost(null);
+    setReplies([]);
+    setReplyContent('');
+    if (linkedPostId) setSearchParams({}, { replace: true });
   };
+
+  // Opened from a notification: /dashboard?post=<id>
+  const currentUserId = user?.id;
+  useEffect(() => {
+    if (!currentUserId || !linkedPostId) return;
+    let cancelled = false;
+    const openLinkedPost = async () => {
+      const { data: found } = await supabase.from('posts').select('user_id').eq('id', linkedPostId).maybeSingle();
+      const { data: rows } = found
+        ? await supabase.rpc('get_feed', { _mode: 'author', _author: found.user_id, _limit: 50 })
+        : { data: null };
+      if (cancelled) return;
+      const row = rows?.find((r) => r.post_id === linkedPostId);
+      if (row) {
+        void openReplyThread(toFeedPost(row));
+      } else {
+        toast({ title: 'Post not available', description: 'It may have been deleted.' });
+        setSearchParams({}, { replace: true });
+      }
+    };
+    void openLinkedPost();
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUserId, linkedPostId, openReplyThread, setSearchParams, toast]);
 
   // Submit reply
   const handleSubmitReply = async () => {
@@ -451,17 +454,18 @@ const DashboardPage = () => {
       setReplyContent('');
       toast({ title: 'Reply posted!', description: 'Your reply has been added.' });
       await openReplyThread({ ...replyingToPost, id: postId });
-      setPosts((prev) =>
-        prev.map((p) => {
-          const actualId = p.original_post_id || p.id;
-          return actualId === postId ? { ...p, reply_count: p.reply_count + 1 } : p;
-        })
-      );
+      updatePost(postId, (p) => ({ reply_count: p.reply_count + 1 }));
     } catch {
       toast({ title: 'Error', description: 'Failed to post reply.', variant: 'destructive' });
     } finally {
       setIsSubmittingReply(false);
     }
+  };
+
+  const removeReply = (replyId: string) => {
+    setReplies((prev) => prev.filter((r) => r.id !== replyId));
+    const postId = replyingToPost?.original_post_id || replyingToPost?.id;
+    if (postId) updatePost(postId, (p) => ({ reply_count: Math.max(0, p.reply_count - 1) }));
   };
 
   // Like/unlike post
@@ -470,11 +474,16 @@ const DashboardPage = () => {
     setLikingPostId(postId);
     try {
       if (hasLiked) {
-        await supabase.from('post_likes').delete().eq('post_id', postId).eq('user_id', user.id);
+        const { error } = await supabase.from('post_likes').delete().eq('post_id', postId).eq('user_id', user.id);
+        if (error) throw error;
       } else {
         const { error } = await supabase.from('post_likes').insert({ post_id: postId, user_id: user.id });
         if (error) throw error;
       }
+      updatePost(postId, (post) => ({
+        user_has_liked: !hasLiked,
+        like_count: Math.max(0, post.like_count + (hasLiked ? -1 : 1)),
+      }));
     } catch {
       toast({ title: 'Error', description: 'Failed to update like.', variant: 'destructive' });
     } finally {
@@ -494,7 +503,18 @@ const DashboardPage = () => {
     const actualPostId = post.original_post_id || post.id;
     setEchoingPostId(post.id);
     try {
-      await supabase.from('post_echoes').delete().eq('post_id', actualPostId).eq('user_id', user.id);
+      const { error } = await supabase
+        .from('post_echoes')
+        .delete()
+        .eq('post_id', actualPostId)
+        .eq('user_id', user.id);
+      if (error) throw error;
+      setPosts((prev) =>
+        prev.filter(
+          (p) => !(p.is_echo && p.original_post_id === actualPostId && p.echoed_by_user_id === user.id)
+        )
+      );
+      updatePost(actualPostId, (p) => ({ user_has_echoed: false, echo_count: Math.max(0, p.echo_count - 1) }));
       toast({ title: 'Echo removed', description: 'Your echo has been removed.' });
     } catch {
       toast({ title: 'Error', description: 'Failed to remove echo.', variant: 'destructive' });
@@ -534,6 +554,16 @@ const DashboardPage = () => {
   const closeQuoteModal = () => {
     setQuotingPost(null);
     setQuoteContent('');
+  };
+
+  useBackClose(!!replyingToPost, closeReplyThread);
+  useBackClose(!!quotingPost, closeQuoteModal);
+
+  // A hashtag inside an open window filters the feed behind it, so close the window
+  const filterFromWindow = (tag: string) => {
+    if (replyingToPost) closeReplyThread();
+    if (quotingPost) closeQuoteModal();
+    setHashtagFilter(tag);
   };
 
   // Create new post
@@ -579,6 +609,7 @@ const DashboardPage = () => {
       setSelectedImage(null);
       setImagePreview(null);
       toast({ title: 'Posted!', description: 'Your post has been shared.' });
+      await fetchPosts();
     } catch (error: any) {
       toast({
         title: 'Error',
@@ -667,6 +698,7 @@ const DashboardPage = () => {
                   targetUserId={post.user_id}
                   targetName={post.author_name}
                   onBlocked={removeUserFromFeed}
+                  onDeleted={removePostFromFeed}
                 />
               </div>
             </div>
@@ -794,7 +826,7 @@ const DashboardPage = () => {
                       </Link>
                       <Link
                         to="/dashboard/settings"
-                        className="flex items=center gap-3 px-4 py-3 rounded-lg text-muted-foreground hover:bg-muted hover=text-foreground transition-colors"
+                        className="flex items-center gap-3 px-4 py-3 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                       >
                         <Settings className="h-5 w-5" />
                         Settings
@@ -849,6 +881,7 @@ const DashboardPage = () => {
                                 size="icon"
                                 className="text-muted-foreground hover:text-primary"
                                 onClick={handleImageUpload}
+                                aria-label="Add a photo"
                               >
                                 <Image className="h-5 w-5" />
                               </Button>
@@ -856,9 +889,6 @@ const DashboardPage = () => {
                                 onSelect={setSelectedSticker}
                                 selectedSticker={selectedSticker}
                               />
-                              <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary">
-                                <Sparkles className="h-5 w-5" />
-                              </Button>
                             </div>
                             <span
                               className={`text-xs tabular-nums ${
@@ -925,6 +955,21 @@ const DashboardPage = () => {
                       <Card>
                         <CardContent className="p-12 text-center">
                           <Loader2 className="h-6 w-6 animate-spin mx-auto text-muted-foreground" />
+                        </CardContent>
+                      </Card>
+                    ) : loadFailed ? (
+                      <Card>
+                        <CardContent className="p-12 text-center space-y-4">
+                          <p className="text-muted-foreground">Could not load the feed. Check your connection.</p>
+                          <Button
+                            variant="outline"
+                            onClick={() => {
+                              setIsLoadingPosts(true);
+                              void fetchPosts();
+                            }}
+                          >
+                            Try again
+                          </Button>
                         </CardContent>
                       </Card>
                     ) : feedMode === 'following' && followingIds.length === 0 ? (
@@ -1031,11 +1076,7 @@ const DashboardPage = () => {
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() => {
-                    setReplyingToPost(null);
-                    setReplies([]);
-                    setReplyContent('');
-                  }}
+                  onClick={closeReplyThread}
                   aria-label="Close reply modal"
                 >
                   <X className="h-4 w-4" />
@@ -1069,7 +1110,7 @@ const DashboardPage = () => {
                     )}
                   </div>
                   <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                    {renderContentWithMentionsAndLinks(replyingToPost.content, setHashtagFilter)}
+                    {renderContentWithMentionsAndLinks(replyingToPost.content, filterFromWindow)}
                   </p>
                 </div>
                 {/* Replies List */}
@@ -1114,9 +1155,19 @@ const DashboardPage = () => {
                             <span className="text-xs text-muted-foreground">
                               · {formatTimeAgo(reply.created_at)}
                             </span>
+                            <div className="ml-auto -my-1">
+                              <ReportBlockMenu
+                                targetType="reply"
+                                targetId={reply.id}
+                                targetUserId={reply.user_id}
+                                targetName={reply.author_name}
+                                onBlocked={removeUserFromFeed}
+                                onDeleted={removeReply}
+                              />
+                            </div>
                           </div>
                           <p className="text-sm whitespace-pre-wrap">
-                            {renderContentWithMentionsAndLinks(reply.content, setHashtagFilter)}
+                            {renderContentWithMentionsAndLinks(reply.content, filterFromWindow)}
                           </p>
                         </div>
                       </div>
@@ -1208,7 +1259,7 @@ const DashboardPage = () => {
                     </span>
                   </div>
                   <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                    {renderContentWithMentionsAndLinks(quotingPost.content, setHashtagFilter)}
+                    {renderContentWithMentionsAndLinks(quotingPost.content, filterFromWindow)}
                   </p>
                 </div>
                 <div>

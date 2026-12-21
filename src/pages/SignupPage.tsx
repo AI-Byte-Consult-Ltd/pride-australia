@@ -18,6 +18,7 @@ const SignupPage = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [confirmationSentTo, setConfirmationSentTo] = useState<string | null>(null);
   
   // Birthday state - Australian style DD/MM/YYYY
   const [birthDay, setBirthDay] = useState('');
@@ -132,7 +133,7 @@ const SignupPage = () => {
     // Format birthday as ISO date string (YYYY-MM-DD)
     const dateOfBirth = `${birthYear}-${birthMonth}-${birthDay}`;
 
-    const { error } = await signUp(email, password, name, dateOfBirth, referralCode || undefined);
+    const { error, needsEmailConfirmation } = await signUp(email, password, name, dateOfBirth, referralCode || undefined);
 
     if (error) {
       let message = t('auth.signupFailed');
@@ -146,6 +147,9 @@ const SignupPage = () => {
         description: message,
         variant: "destructive",
       });
+    } else if (needsEmailConfirmation) {
+      setConfirmationSentTo(email);
+      window.scrollTo(0, 0);
     } else {
       toast({
         title: t('auth.accountCreated'),
@@ -158,6 +162,27 @@ const SignupPage = () => {
     
     setLoading(false);
   };
+
+  if (confirmationSentTo) {
+    return (
+      <Layout>
+        <div className="min-h-[calc(100vh-12rem)] flex items-center justify-center p-4 gradient-hero">
+          <Card variant="elevated" className="w-full max-w-md text-center">
+            <CardHeader>
+              <Mail className="h-10 w-10 mx-auto mb-2 text-primary" />
+              <CardTitle className="text-2xl">{t('auth.checkEmailTitle')}</CardTitle>
+              <CardDescription>{t('auth.checkEmailDesc', { email: confirmationSentTo })}</CardDescription>
+            </CardHeader>
+            <CardFooter>
+              <Button variant="pride" size="lg" className="w-full" asChild>
+                <Link to="/login">{t('nav.login')}</Link>
+              </Button>
+            </CardFooter>
+          </Card>
+        </div>
+      </Layout>
+    );
+  }
 
   return (
     <Layout>

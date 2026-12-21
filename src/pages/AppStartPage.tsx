@@ -1,5 +1,5 @@
 import { Link, Navigate } from "react-router-dom";
-import { CalendarHeart, Gamepad2, MessageCircleHeart, ShieldCheck } from "lucide-react";
+import { Users, Gamepad2, MessageCircleHeart, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { isNativeApp } from "@/lib/platform";
 import heroImage from "@/assets/hero-pride.jpg";
@@ -7,7 +7,7 @@ import appIcon from "@/assets/app-icon.png";
 
 const hints = [
   { icon: MessageCircleHeart, text: "Share posts, photos and stories" },
-  { icon: CalendarHeart, text: "Find Pride events near you" },
+  { icon: Users, text: "Follow people and join the conversation" },
   { icon: Gamepad2, text: "Play the Pride Arcade, earn Pride Coins" },
   { icon: ShieldCheck, text: "Safe space: report and block in one tap" },
 ];

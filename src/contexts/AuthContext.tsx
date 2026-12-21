@@ -13,7 +13,7 @@ interface AuthContextType {
     displayName: string,
     dateOfBirth?: string,
     referralCode?: string
-  ) => Promise<{ error: Error | null }>;
+  ) => Promise<{ error: Error | null; needsEmailConfirmation: boolean }>;
   requestPasswordReset: (email: string) => Promise<{ error: Error | null }>;
   updatePassword: (password: string) => Promise<{ error: Error | null }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
@@ -21,6 +21,13 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+/**
+ * Supabase sends a new user object on every token refresh and return to the tab.
+ * Keeping the old one when nothing changed stops pages from reloading their data.
+ */
+const keepSameUser = (prev: User | null, next: User | null): User | null =>
+  prev && next && prev.id === next.id && prev.updated_at === next.updated_at ? prev : next;
 
 /**
  * Creative username generator
@@ -128,7 +135,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       setSession(session);
-      setUser(session?.user ?? null);
+      setUser((prev) => keepSameUser(prev, session?.user ?? null));
       setLoading(false);
 
       // Give accounts without a username a generated one. The server only sets it
@@ -144,7 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // THEN check for existing session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
-      setUser(session?.user ?? null);
+      setUser((prev) => keepSameUser(prev, session?.user ?? null));
       setLoading(false);
     });
 
@@ -160,7 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   ) => {
     const redirectUrl = `${publicOrigin()}/`;
 
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -174,7 +181,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
     });
 
-    return { error };
+    return { error, needsEmailConfirmation: !error && !data.session };
   };
 
   const signIn = async (email: string, password: string) => {

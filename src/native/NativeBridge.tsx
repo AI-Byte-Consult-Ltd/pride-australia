@@ -7,6 +7,7 @@ import { Network } from "@capacitor/network";
 import { SplashScreen } from "@capacitor/splash-screen";
 import { WifiOff } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { closeTopWindow } from "@/lib/backStack";
 import { isNativeApp, SITE_ORIGIN } from "@/lib/platform";
 import { initPush, registerPush, unregisterPush } from "@/native/push";
 
@@ -99,6 +100,7 @@ const NativeBridgeInner = () => {
     }) as typeof window.open;
 
     const back = CapApp.addListener("backButton", () => {
+      if (closeTopWindow()) return;
       if (ROOT_PATHS.has(window.location.pathname) || window.history.length <= 1) {
         void CapApp.minimizeApp();
       } else {
@@ -138,7 +140,7 @@ const NativeBridgeInner = () => {
       style={{ paddingTop: "calc(env(safe-area-inset-top) + 0.5rem)" }}
     >
       <WifiOff className="h-4 w-4" aria-hidden="true" />
-      You are offline. Feeds and messages will update when the connection is back.
+      You are offline. The feed will update when the connection is back.
     </div>
   );
 };

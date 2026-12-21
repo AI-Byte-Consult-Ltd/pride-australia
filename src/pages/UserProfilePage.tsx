@@ -9,6 +9,7 @@ import { MentionInput, renderContentWithMentionsAndLinks } from '@/components/Me
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { useBackClose } from '@/lib/backStack';
 import { ReportBlockMenu } from '@/components/ReportBlockMenu';
 import { Heart, MessageCircle, Repeat2, Send, Loader2, X, Image as ImageIcon, UserPlus, UserMinus } from 'lucide-react';
 
@@ -34,6 +35,7 @@ interface PostWithProfile {
   reply_count: number;
   echo_count: number;
   user_has_echoed: boolean;
+  sticker: string | null;
   image_url: string | null;
   echo_message?: string | null;
 }
@@ -116,11 +118,13 @@ const UserProfilePage = () => {
     setIsLoadingPosts(true);
 
     // Получаем профиль по никнейму
-    const { data: profileData, error: profileError } = await supabase
+    // Имена хранятся и с «@», и без него
+    const otherForm = username.startsWith('@') ? username.slice(1) : `@${username}`;
+    const { data: matches, error: profileError } = await supabase
       .from('profiles')
       .select('user_id, display_name, username, bio, avatar_url, banner_url, pride_coins')
-      .eq('username', username)
-      .maybeSingle();
+      .in('username', [username, otherForm]);
+    const profileData = matches?.find((p) => p.username === username) ?? matches?.[0];
 
     if (profileError || !profileData) {
       setProfile(null);
@@ -184,6 +188,7 @@ const UserProfilePage = () => {
       reply_count: Number(row.reply_count),
       echo_count: Number(row.echo_count),
       user_has_echoed: row.echoed_by_me,
+      sticker: row.sticker,
       image_url: row.image_url,
     }));
 
@@ -196,16 +201,23 @@ const UserProfilePage = () => {
     fetchProfileAndPosts();
   }, [user, fetchProfileAndPosts]);
 
+  const updatePost = (postId: string, change: (post: PostWithProfile) => Partial<PostWithProfile>) => {
+    setPosts((prev) => prev.map((p) => (p.id === postId ? { ...p, ...change(p) } : p)));
+  };
+
   // Лайк/анлайк
   const handleLike = async (postId: string, hasLiked: boolean) => {
     if (!user || likingPostId) return;
     setLikingPostId(postId);
     try {
-      if (hasLiked) {
-        await supabase.from('post_likes').delete().eq('post_id', postId).eq('user_id', user.id);
-      } else {
-        await supabase.from('post_likes').insert({ post_id: postId, user_id: user.id });
-      }
+      const { error } = hasLiked
+        ? await supabase.from('post_likes').delete().eq('post_id', postId).eq('user_id', user.id)
+        : await supabase.from('post_likes').insert({ post_id: postId, user_id: user.id });
+      if (error) throw error;
+      updatePost(postId, (p) => ({
+        user_has_liked: !hasLiked,
+        like_count: Math.max(0, p.like_count + (hasLiked ? -1 : 1)),
+      }));
     } catch {
       toast({ title: 'Error', description: 'Failed to update like.', variant: 'destructive' });
     } finally {
@@ -218,7 +230,9 @@ const UserProfilePage = () => {
     if (!user || echoingPostId) return;
     setEchoingPostId(postId);
     try {
-      await supabase.from('post_echoes').delete().eq('post_id', postId).eq('user_id', user.id);
+      const { error } = await supabase.from('post_echoes').delete().eq('post_id', postId).eq('user_id', user.id);
+      if (error) throw error;
+      updatePost(postId, (p) => ({ user_has_echoed: false, echo_count: Math.max(0, p.echo_count - 1) }));
       toast({ title: 'Echo removed', description: 'Your echo has been removed.' });
     } catch {
       toast({ title: 'Error', description: 'Failed to remove echo.', variant: 'destructive' });
@@ -286,17 +300,21 @@ const UserProfilePage = () => {
 
   // Отправка цитирующего эхо
   const handleSubmitQuote = async () => {
-    if (!quoteContent.trim() || !user || !quotingPost) return;
+    if (!user || !quotingPost || isSubmittingQuote) return;
     setIsSubmittingQuote(true);
     try {
-      await supabase.from('post_echoes').insert({
+      const { error } = await supabase.from('post_echoes').insert({
         post_id: quotingPost.id,
         user_id: user.id,
-        message: quoteContent.trim(),
+        message: quoteContent.trim() || null,
       });
-      toast({ title: 'Echoed!', description: 'You added a comment.' });
+      if (error) throw error;
+      toast({
+        title: 'Echoed!',
+        description: quoteContent.trim() ? 'You added a comment.' : 'You amplified this voice.',
+      });
+      updatePost(quotingPost.id, (p) => ({ user_has_echoed: true, echo_count: p.echo_count + 1 }));
       closeQuoteModal();
-      fetchProfileAndPosts();
     } catch {
       toast({ title: 'Error', description: 'Failed to add echo.', variant: 'destructive' });
     } finally {
@@ -308,11 +326,14 @@ const UserProfilePage = () => {
   const openReplyThread = async (post: PostWithProfile) => {
     setReplyingToPost(post);
     setIsLoadingReplies(true);
-    const { data: repliesData } = await supabase
+    const { data: repliesData, error: repliesError } = await supabase
       .from('post_replies')
       .select('id, content, created_at, user_id')
       .eq('post_id', post.id)
       .order('created_at', { ascending: true });
+    if (repliesError) {
+      toast({ title: 'Error', description: 'Could not load replies.', variant: 'destructive' });
+    }
     if (repliesData && repliesData.length > 0) {
       const userIds = [...new Set(repliesData.map((r) => r.user_id))];
       const { data: profilesData } = await supabase
@@ -340,25 +361,37 @@ const UserProfilePage = () => {
     if (!replyContent.trim() || !user || !replyingToPost) return;
     setIsSubmittingReply(true);
     try {
-      await supabase
+      const { error } = await supabase
         .from('post_replies')
-        .insert({ post_id: replyingToPost.id, user_id: user.id, content: replyContent.trim() })
-        .select('id')
-        .single();
+        .insert({ post_id: replyingToPost.id, user_id: user.id, content: replyContent.trim() });
+      if (error) throw error;
       setReplyContent('');
       toast({ title: 'Reply posted!', description: 'Your reply has been added.' });
       await openReplyThread(replyingToPost);
-      setPosts((prev) =>
-        prev.map((p) =>
-          p.id === replyingToPost.id ? { ...p, reply_count: p.reply_count + 1 } : p
-        )
-      );
+      updatePost(replyingToPost.id, (p) => ({ reply_count: p.reply_count + 1 }));
     } catch {
       toast({ title: 'Error', description: 'Failed to post reply.', variant: 'destructive' });
     } finally {
       setIsSubmittingReply(false);
     }
   };
+
+  const closeReplyThread = () => {
+    setReplyingToPost(null);
+    setReplies([]);
+    setReplyContent('');
+  };
+
+  const removeReply = (replyId: string) => {
+    setReplies((prev) => prev.filter((r) => r.id !== replyId));
+    if (replyingToPost) {
+      updatePost(replyingToPost.id, (p) => ({ reply_count: Math.max(0, p.reply_count - 1) }));
+    }
+  };
+
+  // Кнопка «Назад» в Android сначала закрывает открытое окно
+  useBackClose(!!replyingToPost, closeReplyThread);
+  useBackClose(!!quotingPost, closeQuoteModal);
 
   // Состояния для создания нового поста (только на своём профиле)
   const [postContent, setPostContent] = useState('');
@@ -623,8 +656,8 @@ const UserProfilePage = () => {
                             {post.author_name[0].toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
                             <Link to={`/users/${encodeURIComponent(post.author_username || '')}`} className="font-semibold hover:underline">
                               {post.author_name}
                             </Link>
@@ -634,6 +667,16 @@ const UserProfilePage = () => {
                               </Link>
                             )}
                             <span className="text-muted-foreground text-sm">· {formatTimeAgo(post.created_at)}</span>
+                            <div className="ml-auto -my-1">
+                              <ReportBlockMenu
+                                targetType="post"
+                                targetId={post.id}
+                                targetUserId={post.user_id}
+                                targetName={post.author_name}
+                                onBlocked={() => navigate('/dashboard')}
+                                onDeleted={(id) => setPosts((prev) => prev.filter((p) => p.id !== id))}
+                              />
+                            </div>
                           </div>
                           {/* Отображаем цитату, если пост является эхо с комментарием */}
                           {post.echo_message && (
@@ -644,6 +687,11 @@ const UserProfilePage = () => {
                           <p className="text-foreground mb-4 whitespace-pre-wrap">
                             {renderContentWithMentionsAndLinks(post.content)}
                           </p>
+                          {post.sticker && (
+                            <div className="mb-4">
+                              <span className="text-5xl">{post.sticker}</span>
+                            </div>
+                          )}
                           {post.image_url && (
                             <div className="mb-4">
                               <img
@@ -711,11 +759,7 @@ const UserProfilePage = () => {
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() => {
-                    setReplyingToPost(null);
-                    setReplies([]);
-                    setReplyContent('');
-                  }}
+                  onClick={closeReplyThread}
                   aria-label="Close reply modal"
                 >
                   <X className="h-4 w-4" />
@@ -767,6 +811,16 @@ const UserProfilePage = () => {
                               </Link>
                             )}
                             <span className="text-xs text-muted-foreground">· {formatTimeAgo(reply.created_at)}</span>
+                            <div className="ml-auto -my-1">
+                              <ReportBlockMenu
+                                targetType="reply"
+                                targetId={reply.id}
+                                targetUserId={reply.user_id}
+                                targetName={reply.author_name}
+                                onBlocked={(id) => setReplies((prev) => prev.filter((r) => r.user_id !== id))}
+                                onDeleted={removeReply}
+                              />
+                            </div>
                           </div>
                           <p className="text-sm whitespace-pre-wrap">
                             {renderContentWithMentionsAndLinks(reply.content)}
@@ -821,7 +875,7 @@ const UserProfilePage = () => {
           <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3 sm:p-6">
             <Card className="w-full max-w-3xl h-[85vh] overflow-hidden flex flex-col">
               <CardHeader className="flex-row items-center justify-between border-b pb-4">
-                <CardTitle className="text-lg">Echo with comment</CardTitle>
+                <CardTitle className="text-lg">Echo Post</CardTitle>
                 <Button
                   variant="ghost"
                   size="icon"
@@ -847,7 +901,7 @@ const UserProfilePage = () => {
                   <MentionInput
                     value={quoteContent}
                     onChange={setQuoteContent}
-                    placeholder="Add a comment to this echo... Use @ to mention users"
+                    placeholder="Add a comment... Use @ to mention users (optional)"
                     maxLength={MAX_POST_LENGTH}
                     minHeight="140px"
                     className="border rounded-md p-3"
@@ -862,7 +916,7 @@ const UserProfilePage = () => {
                   variant="pride"
                   size="sm"
                   onClick={handleSubmitQuote}
-                  disabled={!quoteContent.trim() || isSubmittingQuote}
+                  disabled={isSubmittingQuote}
                   className="gap-2"
                   aria-label="Submit echo"
                 >

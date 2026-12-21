@@ -1,84 +1,12 @@
 import PageSEO from '@/components/PageSEO';
-import { Calendar, MapPin, Video, Users, Clapperboard, Clock } from 'lucide-react';
+import { Calendar, MapPin, Video, Users, Clock } from 'lucide-react';
 import Layout from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
-
-type EventType = 'online' | 'cinema' | 'hangout' | 'workshop' | 'conference';
-
-type EventItem = {
-  id: number;
-  title: string;
-  description: string;
-  date: string;
-  time: string;
-  location: string;
-  type: EventType;
-  icon: JSX.Element;
-  color: 'pride-blue' | 'pride-pink' | 'pride-purple';
-};
-
-// Tailwind-safe mapping (no dynamic class strings)
-const colorClasses: Record<EventItem['color'], { bg: string; text: string; badgeBg: string; badgeText: string }> = {
-  'pride-blue': {
-    bg: 'bg-pride-blue/10',
-    text: 'text-pride-blue',
-    badgeBg: 'bg-pride-blue/10',
-    badgeText: 'text-pride-blue',
-  },
-  'pride-pink': {
-    bg: 'bg-pride-pink/10',
-    text: 'text-pride-pink',
-    badgeBg: 'bg-pride-pink/10',
-    badgeText: 'text-pride-pink',
-  },
-  'pride-purple': {
-    bg: 'bg-pride-purple/10',
-    text: 'text-pride-purple',
-    badgeBg: 'bg-pride-purple/10',
-    badgeText: 'text-pride-purple',
-  },
-};
-
-const events: EventItem[] = [
-  {
-    id: 1,
-    title: 'PRIDE Lab Foundation EU Virtual Meetup',
-    description:
-      'A community-led online meetup focused on LGBTQ+ safety, visibility, and building trusted local networks across the European Union. Meet new people, share resources, and learn what’s coming next on Pride Social Network.',
-    date: 'June 3, 2026',
-    time: '7:00 PM CEST',
-    location: 'Online (EU Timezone)',
-    type: 'online',
-    icon: <Video className="h-6 w-6" />,
-    color: 'pride-blue',
-  },
-  {
-    id: 2,
-    title: 'Queer Cinema Night — Berlin (EU)',
-    description:
-      'An outdoor-style community screening night celebrating LGBTQ+ stories. Bring friends, meet locals, and discover community spaces. A relaxed social evening designed for newcomers and regulars alike.',
-    date: 'June 12, 2026',
-    time: '9:00 PM CEST',
-    location: 'Berlin, Germany (EU)',
-    type: 'cinema',
-    icon: <Clapperboard className="h-6 w-6" />,
-    color: 'pride-pink',
-  },
-  {
-    id: 3,
-    title: 'Community Hangout — Amsterdam (EU)',
-    description:
-      'A casual in-person meetup for LGBTQ+ community members visiting or living in Amsterdam. Make new friends, exchange tips, and connect with inclusive places and projects.',
-    date: 'June 20, 2026',
-    time: '4:00 PM CEST',
-    location: 'Amsterdam, Netherlands (EU)',
-    type: 'hangout',
-    icon: <Users className="h-6 w-6" />,
-    color: 'pride-purple',
-  },
-];
+import { formatEventDate, upcomingEvents } from '@/data/events';
 
 const EventsPage = () => {
+  const events = upcomingEvents();
+
   return (
     <>
       <PageSEO
@@ -110,8 +38,16 @@ const EventsPage = () => {
         <section className="py-16 lg:py-24">
           <div className="container">
             <div className="max-w-4xl mx-auto space-y-8">
+              {events.length === 0 && (
+                <div className="p-8 rounded-2xl bg-card border shadow-card text-center">
+                  <h2 className="font-display text-2xl font-semibold mb-3">No upcoming events right now</h2>
+                  <p className="text-muted-foreground">
+                    New meetups will appear here. Organising one? Write to us and we'll help promote it.
+                  </p>
+                </div>
+              )}
               {events.map((event, index) => {
-                const c = colorClasses[event.color];
+                const isOnline = event.type === 'online';
 
                 return (
                   <div
@@ -121,15 +57,17 @@ const EventsPage = () => {
                   >
                     <div className="flex flex-col md:flex-row gap-6">
                       <div
-                        className={`h-20 w-20 rounded-2xl ${c.bg} ${c.text} flex items-center justify-center shrink-0`}
+                        className={`h-20 w-20 rounded-2xl flex items-center justify-center shrink-0 ${
+                          isOnline ? 'bg-pride-blue/10 text-pride-blue' : 'bg-pride-purple/10 text-pride-purple'
+                        }`}
                       >
-                        {event.icon}
+                        {isOnline ? <Video className="h-6 w-6" /> : <Users className="h-6 w-6" />}
                       </div>
 
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
-                          <span className={`px-3 py-1 text-xs font-medium rounded-full ${c.badgeBg} ${c.badgeText}`}>
-                            {event.type === 'online' ? 'Online (EU)' : 'In Person (EU)'}
+                          <span className="px-3 py-1 text-xs font-medium rounded-full bg-primary/10 text-primary">
+                            {isOnline ? 'Online' : 'In Person'}
                           </span>
                         </div>
 
@@ -139,7 +77,7 @@ const EventsPage = () => {
                         <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mb-6">
                           <div className="flex items-center gap-2">
                             <Calendar className="h-4 w-4" />
-                            <span>{event.date}</span>
+                            <span>{formatEventDate(event.date, 'en')}</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <Clock className="h-4 w-4" />
@@ -151,9 +89,13 @@ const EventsPage = () => {
                           </div>
                         </div>
 
-                        <Button variant="pride">
-                          {event.type === 'online' ? 'Register Now' : 'RSVP'}
-                        </Button>
+                        {event.url && (
+                          <Button variant="pride" asChild>
+                            <a href={event.url} target="_blank" rel="noopener noreferrer">
+                              Details and sign-up
+                            </a>
+                          </Button>
+                        )}
                       </div>
                     </div>
                   </div>

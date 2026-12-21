@@ -5,7 +5,7 @@ import { useJurisdiction } from '@/contexts/JurisdictionContext';
 const PrivacyPage = () => {
   const { jurisdiction, countryName } = useJurisdiction();
 
-  const lastUpdated = 'January 30, 2026';
+  const lastUpdated = 'December 21, 2026';
 
   const siteName = 'Pride Social Network';
   const contactEmail = 'info@aibyteconsult.com';

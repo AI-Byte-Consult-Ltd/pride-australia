@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -6,7 +7,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { supabase } from '@/integrations/supabase/client';
@@ -31,6 +31,7 @@ export const NotificationBell = () => {
   const [unreadCount, setUnreadCount] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (!user) return;
@@ -128,6 +129,15 @@ export const NotificationBell = () => {
     setUnreadCount(prev => Math.max(0, prev - 1));
   };
 
+  const openNotification = (notification: Notification) => {
+    if (!notification.is_read) void markAsRead(notification.id);
+    if (notification.post_id) {
+      navigate(`/dashboard?post=${notification.post_id}`);
+    } else if (notification.sender_username) {
+      navigate(`/users/${encodeURIComponent(notification.sender_username)}`);
+    }
+  };
+
   const getNotificationText = (notification: Notification) => {
     switch (notification.type) {
       case 'mention_post':
@@ -140,6 +150,8 @@ export const NotificationBell = () => {
         return 'echoed your post';
       case 'reply':
         return 'replied to your post';
+      case 'follow':
+        return 'started following you';
       default:
         return 'sent you a notification';
     }
@@ -161,7 +173,7 @@ export const NotificationBell = () => {
   return (
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative">
+        <Button variant="ghost" size="icon" className="relative" aria-label="Notifications">
           <Bell className="h-5 w-5" />
           {unreadCount > 0 && (
             <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-pride-pink text-[10px] font-bold text-white flex items-center justify-center">
@@ -192,7 +204,7 @@ export const NotificationBell = () => {
                 "flex items-start gap-3 p-3 cursor-pointer",
                 !notification.is_read && "bg-primary/5"
               )}
-              onClick={() => !notification.is_read && markAsRead(notification.id)}
+              onClick={() => openNotification(notification)}
             >
               <Avatar className="h-8 w-8 flex-shrink-0">
                 <AvatarFallback className="bg-primary/10 text-primary text-xs">
@@ -219,15 +231,6 @@ export const NotificationBell = () => {
               )}
             </DropdownMenuItem>
           ))
-        )}
-        
-        {notifications.length > 0 && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-center text-sm text-primary justify-center">
-              View all notifications
-            </DropdownMenuItem>
-          </>
         )}
       </DropdownMenuContent>
     </DropdownMenu>

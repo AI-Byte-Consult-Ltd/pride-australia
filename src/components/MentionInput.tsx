@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { supabase } from '@/integrations/supabase/client';
@@ -204,7 +205,7 @@ export const MentionInput = ({
                   </p>
                   {user.username && (
                     <p className="text-xs text-muted-foreground truncate">
-                      @{user.username}
+                      @{user.username.replace(/^@/, '')}
                     </p>
                   )}
                 </div>
@@ -234,6 +235,9 @@ export const renderContentWithMentionsAndLinks = (
     }
     if (match[1]) {
       parts.push({ type: 'url', content: match[1] });
+    } else if (match[2] && /\w/.test(content[match.index - 1] || '')) {
+      // the middle of an email address, not a mention
+      parts.push({ type: 'text', content: match[2] });
     } else if (match[2]) {
       parts.push({ type: 'mention', content: match[2] });
     } else if (match[3]) {
@@ -264,13 +268,14 @@ export const renderContentWithMentionsAndLinks = (
     if (part.type === 'mention') {
       const username = part.content.slice(1);
       return (
-        <span
+        <Link
           key={index}
-          className="text-primary font-medium hover:underline cursor-pointer bg-primary/10 px-1 rounded"
+          to={`/users/${encodeURIComponent(part.content)}`}
+          className="text-primary font-medium hover:underline bg-primary/10 px-1 rounded"
           title={`View @${username}'s profile`}
         >
           {part.content}
-        </span>
+        </Link>
       );
     }
 

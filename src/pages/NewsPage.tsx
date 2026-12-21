@@ -3,7 +3,7 @@ import PageSEO from '@/components/PageSEO';
 import { Link } from 'react-router-dom';
 import { Clock, Globe } from 'lucide-react';
 import Layout from '@/components/layout/Layout';
-import { featuredNews } from '@/data/news';
+import { featuredNews, isNewsFresh } from '@/data/news';
 
 const NewsPage = () => {
   // Featured = первые 3 статьи, остальное = More
@@ -37,7 +37,7 @@ const NewsPage = () => {
         <section className="py-16">
           <div className="container">
             <h2 className="font-display text-2xl font-bold mb-8 animate-fade-in">
-              Featured Stories
+              {isNewsFresh() ? 'Featured Stories' : 'From our archive'}
             </h2>
 
             <div className="grid md:grid-cols-3 gap-8">

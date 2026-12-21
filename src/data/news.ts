@@ -122,3 +122,7 @@ export const featuredNews: NewsArticle[] = [
     ],
   },
 ];
+
+/** True while the newest story is at most 60 days old. */
+export const isNewsFresh = (now = new Date()): boolean =>
+  featuredNews.some((article) => now.getTime() - new Date(article.date).getTime() < 60 * 86400000);

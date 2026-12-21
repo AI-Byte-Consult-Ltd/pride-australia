@@ -1,40 +1,15 @@
 import { Link } from 'react-router-dom';
-import { Calendar, MapPin, MonitorPlay, Users, Clapperboard } from 'lucide-react';
+import { Calendar, MapPin, MonitorPlay, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
+import { formatEventDate, upcomingEvents } from '@/data/events';
 
 const EventsSection = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
-  const events = [
-    {
-      id: 1,
-      titleKey: 'eventsSection.event1Title',
-      descKey: 'eventsSection.event1Desc',
-      date: 'June 1, 2026',
-      time: '6:00 PM AEST',
-      location: 'Online Event',
-      icon: <MonitorPlay className="h-5 w-5" />,
-    },
-    {
-      id: 2,
-      titleKey: 'eventsSection.event2Title',
-      descKey: 'eventsSection.event2Desc',
-      date: 'June 14, 2026',
-      time: '8:30 PM',
-      location: 'Florence, Italy',
-      icon: <Clapperboard className="h-5 w-5" />,
-    },
-    {
-      id: 3,
-      titleKey: 'eventsSection.event3Title',
-      descKey: 'eventsSection.event3Desc',
-      date: 'June 28, 2026',
-      time: '3:00 PM',
-      location: 'Rome, Italy',
-      icon: <Users className="h-5 w-5" />,
-    },
-  ];
+  const events = upcomingEvents().slice(0, 3);
+
+  if (events.length === 0) return null;
 
   return (
     <section className="py-20 lg:py-28">
@@ -49,13 +24,13 @@ const EventsSection = () => {
         <div className="grid md:grid-cols-3 gap-8">
           {events.map((event, index) => (
             <div key={event.id} className="group p-6 rounded-2xl bg-card border shadow-card transition-all duration-300 hover:shadow-elevated animate-fade-in" style={{ animationDelay: `${index * 0.1}s` }}>
-              <div className="h-12 w-12 rounded-xl gradient-pride flex items-center justify-center text-primary-foreground mb-4">{event.icon}</div>
-              <h3 className="font-display text-xl font-semibold mb-2">{t(event.titleKey)}</h3>
-              <p className="text-muted-foreground text-sm mb-4">{t(event.descKey)}</p>
+              <div className="h-12 w-12 rounded-xl gradient-pride flex items-center justify-center text-primary-foreground mb-4">{event.type === 'online' ? <MonitorPlay className="h-5 w-5" /> : <Users className="h-5 w-5" />}</div>
+              <h3 className="font-display text-xl font-semibold mb-2">{event.title}</h3>
+              <p className="text-muted-foreground text-sm mb-4">{event.description}</p>
               <div className="space-y-2 text-sm">
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <Calendar className="h-4 w-4" />
-                  <span>{event.date} • {event.time}</span>
+                  <span>{formatEventDate(event.date, i18n.language)} • {event.time}</span>
                 </div>
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <MapPin className="h-4 w-4" />

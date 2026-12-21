@@ -28,14 +28,64 @@ interface CommunityMapProps {
 const mapContainerStyle = { width: '100%', height: '500px' };
 const defaultCenter = { lat: 48.3794, lng: 31.1656 };
 
-export default function CommunityMap({ onAddBusiness }: CommunityMapProps) {
+/** Google answers BillingNotEnabledMapError until billing is on; set to "true" after that. */
+const MAP_ENABLED = import.meta.env.VITE_GOOGLE_MAP_ENABLED === 'true';
+
+const BusinessMap = ({ businesses }: { businesses: Business[] }) => {
   const { isLoaded } = useLoadScript({
     googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY,
   });
-
-  const [businesses, setBusinesses] = useState<Business[]>([]);
   const [selected, setSelected] = useState<Business | null>(null);
-  const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
+
+  if (!isLoaded) return <p>Loading map…</p>;
+
+  return (
+    <GoogleMap
+      mapContainerStyle={mapContainerStyle}
+      center={defaultCenter}
+      zoom={4}
+    >
+      {businesses
+        .filter((b) => b.latitude && b.longitude)
+        .map((biz) => (
+          <Marker
+            key={biz.id}
+            position={{ lat: biz.latitude!, lng: biz.longitude! }}
+            onClick={() => setSelected(biz)}
+          />
+        ))}
+
+      {selected && (
+        <InfoWindow
+          position={{
+            lat: selected.latitude!,
+            lng: selected.longitude!,
+          }}
+          onCloseClick={() => setSelected(null)}
+        >
+          <div className="max-w-xs">
+            <h3 className="font-semibold">{selected.name}</h3>
+            {selected.description && (
+              <p className="text-xs line-clamp-2">
+                {selected.description}
+              </p>
+            )}
+            <Link
+              to={`/business/${selected.id}`}
+              className="text-sm text-primary hover:underline block mt-1"
+            >
+              View profile
+            </Link>
+          </div>
+        </InfoWindow>
+      )}
+    </GoogleMap>
+  );
+};
+
+export default function CommunityMap({ onAddBusiness }: CommunityMapProps) {
+  const [businesses, setBusinesses] = useState<Business[]>([]);
+  const [viewMode, setViewMode] = useState<'map' | 'list'>(MAP_ENABLED ? 'map' : 'list');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -70,20 +120,24 @@ export default function CommunityMap({ onAddBusiness }: CommunityMapProps) {
           </div>
 
           <div className="flex gap-2">
-            <Button
-              variant={viewMode === 'map' ? 'pride' : 'outline'}
-              size="sm"
-              onClick={() => setViewMode('map')}
-            >
-              Map View
-            </Button>
-            <Button
-              variant={viewMode === 'list' ? 'pride' : 'outline'}
-              size="sm"
-              onClick={() => setViewMode('list')}
-            >
-              List View
-            </Button>
+            {MAP_ENABLED && (
+              <>
+                <Button
+                  variant={viewMode === 'map' ? 'pride' : 'outline'}
+                  size="sm"
+                  onClick={() => setViewMode('map')}
+                >
+                  Map View
+                </Button>
+                <Button
+                  variant={viewMode === 'list' ? 'pride' : 'outline'}
+                  size="sm"
+                  onClick={() => setViewMode('list')}
+                >
+                  List View
+                </Button>
+              </>
+            )}
 
             {onAddBusiness && (
               <Button
@@ -102,52 +156,9 @@ export default function CommunityMap({ onAddBusiness }: CommunityMapProps) {
 
       {/* MAP / LIST */}
       {viewMode === 'map' ? (
-        <div className="relative">
-          {!isLoaded ? (
-            <p>Loading map…</p>
-          ) : (
-            <GoogleMap
-              mapContainerStyle={mapContainerStyle}
-              center={defaultCenter}
-              zoom={4}
-            >
-              {businesses
-                .filter((b) => b.latitude && b.longitude)
-                .map((biz) => (
-                  <Marker
-                    key={biz.id}
-                    position={{ lat: biz.latitude!, lng: biz.longitude! }}
-                    onClick={() => setSelected(biz)}
-                  />
-                ))}
-
-              {selected && (
-                <InfoWindow
-                  position={{
-                    lat: selected.latitude!,
-                    lng: selected.longitude!,
-                  }}
-                  onCloseClick={() => setSelected(null)}
-                >
-                  <div className="max-w-xs">
-                    <h3 className="font-semibold">{selected.name}</h3>
-                    {selected.description && (
-                      <p className="text-xs line-clamp-2">
-                        {selected.description}
-                      </p>
-                    )}
-                    <Link
-                      to={`/business/${selected.id}`}
-                      className="text-sm text-primary hover:underline block mt-1"
-                    >
-                      View profile
-                    </Link>
-                  </div>
-                </InfoWindow>
-              )}
-            </GoogleMap>
-          )}
-        </div>
+        <BusinessMap businesses={businesses} />
+      ) : businesses.length === 0 ? (
+        <p className="py-12 text-center text-muted-foreground">No businesses listed yet. Add the first one!</p>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {businesses.map((biz) => (

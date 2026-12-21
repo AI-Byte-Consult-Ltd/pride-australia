@@ -4,16 +4,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
-
-const featuredNews = [
-  { id: 1, title: 'Berlinale 2026 Highlights LGBTQ+ Cinema and the TEDDY Award', excerpt: 'The Berlin International Film Festival once again places queer cinema in the spotlight, celebrating diversity, creativity, and freedom of expression.', date: 'February 6, 2026', category: 'Germany (EU)', readTime: '4 min read' },
-  { id: 2, title: 'Cologne Carnival 2026 Brings LGBTQ+ Friendly Celebrations', excerpt: 'Cologne\'s legendary Carnival returns in February with inclusive parties and events beloved by the LGBTQ+ community.', date: 'February 14, 2026', category: 'Germany (EU)', readTime: '3 min read' },
-  { id: 3, title: 'WorldPride & EuroPride 2026 in Amsterdam Confirm Key Dates', excerpt: 'Amsterdam prepares to host WorldPride and EuroPride 2026, welcoming visitors from across Europe and the world.', date: 'February 10, 2026', category: 'Netherlands (EU)', readTime: '5 min read' },
-  { id: 4, title: 'Brussels Pride 2026 Focuses on Inclusion and Public Safety', excerpt: 'Organisers of Brussels Pride outline the 2026 vision, focusing on safe public spaces and equal rights across Europe.', date: 'February 27, 2026', category: 'Belgium (EU)', readTime: '4 min read' },
-  { id: 5, title: 'Gay Games XII Valencia 2026: Europe Prepares for a Global Event', excerpt: 'Valencia continues preparations for the Gay Games XII, combining sport, culture, and LGBTQ+ visibility.', date: 'February 5, 2026', category: 'Spain (EU)', readTime: '4 min read' },
-  { id: 6, title: 'European Snow Pride 2026 Returns to the Alps', excerpt: 'Winter Pride celebrations return to the Alps, bringing together LGBTQ+ travellers for skiing, music, and community.', date: 'February 20, 2026', category: 'France (EU)', readTime: '3 min read' },
-  { id: 7, title: 'Budapest Mayor Faces Charges After Supporting Pride March', excerpt: 'Legal action against Budapest\'s mayor sparks debate across the EU on LGBTQ+ rights and freedom of assembly.', date: 'February 28, 2026', category: 'Hungary (EU)', readTime: '4 min read' },
-];
+import { featuredNews, isNewsFresh } from '@/data/news';
 
 const NewsSection = () => {
   const { t } = useTranslation();
@@ -26,6 +17,9 @@ const NewsSection = () => {
     const amount = card ? card.offsetWidth + 24 : 380;
     el.scrollBy({ left: direction === 'left' ? -amount : amount, behavior: 'smooth' });
   };
+
+  // Old stories stay on the News page; the home page shows this block only while they are news
+  if (!isNewsFresh()) return null;
 
   return (
     <section className="py-20 lg:py-28 bg-muted/30">

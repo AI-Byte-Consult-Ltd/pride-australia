@@ -32,6 +32,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import PushSettingsCard from '@/components/PushSettingsCard';
+import BlockedUsersCard from '@/components/BlockedUsersCard';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -331,6 +332,7 @@ const SettingsPage = () => {
                 </Card>
 
                 <PushSettingsCard />
+                {user && <BlockedUsersCard userId={user.id} />}
 
                 {/* Avatar & Banner Card */}
                 <Card>

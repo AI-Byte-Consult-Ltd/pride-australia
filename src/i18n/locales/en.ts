@@ -703,6 +703,8 @@ const en = {
     passwordTooShortDesc: 'Password must be at least 8 characters long.',
     accountCreated: 'Account created!',
     welcomeMsg: 'Welcome to Pride Social Network.',
+    checkEmailTitle: 'Check your email',
+    checkEmailDesc: 'We sent a confirmation link to {{email}}. Open it, then sign in. If you cannot find it, look in your spam folder.',
     welcomeBackMsg: 'You\'ve successfully logged in.',
     months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
   },

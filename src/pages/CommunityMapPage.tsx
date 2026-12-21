@@ -29,7 +29,7 @@ const CommunityMapPage = () => {
                 Community Map
               </h1>
               <p className="text-lg text-muted-foreground">
-                Discover LGBTQ+-friendly businesses, artists, and community projects across Australia. 
+                Discover LGBTQ+-friendly businesses, artists, and community projects across Europe and beyond.
                 Support local and find safe, welcoming spaces.
               </p>
             </div>
@@ -78,9 +78,9 @@ const CommunityMapPage = () => {
             {/* Info */}
             <div className="mt-8 text-center">
               <p className="text-sm text-muted-foreground max-w-2xl mx-auto">
-                This map shows LGBTQ+-friendly businesses and community projects across Australia. 
-                All listings are reviewed before appearing on the map to ensure a safe directory.
-                Want to add your business? Click the "Add Your Business" button on the map.
+                This directory shows LGBTQ+-friendly businesses and community projects across Europe and beyond.
+                All listings are reviewed before they appear, to ensure a safe directory.
+                Want to add your business? Tap "Add your business" above.
               </p>
             </div>
           </div>
