@@ -41,6 +41,9 @@ function openOutside(href: string) {
   }
 }
 
+/** After the Google Play sheet closes, the purchase itself gets this long to reach the server first. */
+const PURCHASE_CHECK_DELAY_MS = 4000;
+
 let started = false;
 
 /**
@@ -123,8 +126,10 @@ const NativeBridgeInner = () => {
 
     // a Google Play purchase the server has not confirmed yet is sent again
     void confirmOpenPurchases();
+    let purchaseCheck: number | undefined;
     const active = CapApp.addListener("appStateChange", ({ isActive }) => {
-      if (isActive) void confirmOpenPurchases();
+      window.clearTimeout(purchaseCheck);
+      if (isActive) purchaseCheck = window.setTimeout(() => void confirmOpenPurchases(), PURCHASE_CHECK_DELAY_MS);
     });
 
     void Network.getStatus().then((s) => setOffline(!s.connected));
@@ -140,6 +145,7 @@ const NativeBridgeInner = () => {
       void deepLink.then((h) => h.remove());
       void net.then((h) => h.remove());
       void active.then((h) => h.remove());
+      window.clearTimeout(purchaseCheck);
     };
   }, [navigate]);
 

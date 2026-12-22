@@ -12,6 +12,7 @@ import {
   PLAY_PRODUCTS,
   SUPPORTER_CHANGED,
   buySubscription,
+  confirmOpenPurchases,
   getSupporterStatus,
   loadPlayProducts,
   manageSubscriptionUrl,
@@ -59,8 +60,13 @@ const PlaySupportPackages = () => {
 
   useEffect(() => {
     void refreshStatus();
-    const onChanged = () => void refreshStatus();
+    const onChanged = () => {
+      // the purchase is confirmed even if Google Play never answered the button
+      setBusy(null);
+      void refreshStatus();
+    };
     window.addEventListener(SUPPORTER_CHANGED, onChanged);
+    void confirmOpenPurchases();
     return () => window.removeEventListener(SUPPORTER_CHANGED, onChanged);
   }, [refreshStatus]);
 
