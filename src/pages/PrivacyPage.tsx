@@ -208,6 +208,8 @@ const PrivacyPage = () => {
                     for your phone and send notifications through Google Firebase Cloud Messaging. They contain the
                     name of the person and the type of activity, never the text of posts or replies. You can turn them
                     off in Settings; the token is deleted when you sign out or delete your account.
+                    News and offers from PRIDE are sent as push notifications only if you switch them on in
+                    Settings; you can switch them off there at any time.
                   </li>
                   <li>
                     <strong>Legal and safety:</strong> to comply with law, respond to lawful requests, protect users,

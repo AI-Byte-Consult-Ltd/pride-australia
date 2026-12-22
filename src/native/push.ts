@@ -13,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 const TOKEN_KEY = "pride_push_token";
 const OFF_KEY = "pride_push_off";
 const CHANNEL_ID = "social";
+const OFFERS_CHANNEL_ID = "offers";
 
 /** iOS needs an APNs key first, so pushes are Android only for now. */
 export const pushSupported = Capacitor.getPlatform() === "android";
@@ -55,6 +56,13 @@ export async function initPush(go: (path: string) => void) {
     visibility: 0,
     lightColor: "#ec4899",
   });
+  await PushNotifications.createChannel({
+    id: OFFERS_CHANNEL_ID,
+    name: "News and offers from PRIDE",
+    importance: 3,
+    visibility: 0,
+    lightColor: "#ec4899",
+  });
   await PushNotifications.addListener("registration", ({ value }) => void saveToken(value));
   await PushNotifications.addListener("registrationError", ({ error }) => console.error("Push registration failed:", error));
   await PushNotifications.addListener("pushNotificationActionPerformed", ({ notification }) => {
@@ -87,6 +95,21 @@ export async function unregisterPush() {
   // keep the token after a failure, so the next start tries again
   if (error) console.error("push_unregister failed:", error.message);
   else write(TOKEN_KEY, null);
+}
+
+/** Consent to news and offers on this phone: reads it, or changes it when `on` is given. Off by default. */
+export async function pushOffers(on?: boolean): Promise<boolean> {
+  const token = read(TOKEN_KEY);
+  if (!token) return false;
+  const { data, error } = await (supabase.rpc as unknown as (
+    fn: string,
+    args: Record<string, unknown>,
+  ) => Promise<{ data: boolean | null; error: { message: string } | null }>)("push_offers", {
+    _token: token,
+    _on: on ?? null,
+  });
+  if (error) throw new Error(error.message);
+  return data ?? false;
 }
 
 /** State of the switch in settings. */

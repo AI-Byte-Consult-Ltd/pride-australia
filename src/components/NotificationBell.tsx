@@ -131,7 +131,9 @@ export const NotificationBell = () => {
 
   const openNotification = (notification: Notification) => {
     if (!notification.is_read) void markAsRead(notification.id);
-    if (notification.post_id) {
+    if (notification.type === 'support') {
+      navigate('/support#packages');
+    } else if (notification.post_id) {
       navigate(`/dashboard?post=${notification.post_id}`);
     } else if (notification.sender_username) {
       navigate(`/users/${encodeURIComponent(notification.sender_username)}`);
@@ -140,6 +142,8 @@ export const NotificationBell = () => {
 
   const getNotificationText = (notification: Notification) => {
     switch (notification.type) {
+      case 'support':
+        return notification.content || 'Support PRIDE';
       case 'mention_post':
         return 'mentioned you in a post';
       case 'mention_reply':
@@ -217,7 +221,7 @@ export const NotificationBell = () => {
                   {' '}
                   <span className="text-muted-foreground">{getNotificationText(notification)}</span>
                 </p>
-                {notification.content && (
+                {notification.content && notification.type !== 'support' && (
                   <p className="text-xs text-muted-foreground truncate mt-1">
                     "{notification.content}"
                   </p>

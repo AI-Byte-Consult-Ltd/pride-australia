@@ -1,11 +1,13 @@
+import { useEffect } from 'react';
 import PageSEO from '@/components/PageSEO';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import Layout from '@/components/layout/Layout';
 import SupportPackagesSection from '@/components/home/SupportPackagesSection';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Heart, Gift, Trophy, Sparkles, Building2, Copy } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { storeKind } from '@/lib/platform';
 import { useTranslation } from 'react-i18next';
 
 type BankDetailsEU = { recipient: string; recipientAddress: string; iban: string; bic: string; intermediaryBic?: string; reference: string; };
@@ -13,6 +15,12 @@ type BankDetailsEU = { recipient: string; recipientAddress: string; iban: string
 const SupportPage = () => {
   const { toast } = useToast();
   const { t } = useTranslation();
+  const { hash, key } = useLocation();
+
+  // notifications open /support#packages
+  useEffect(() => {
+    if (hash === '#packages') document.getElementById('packages')?.scrollIntoView();
+  }, [hash, key]);
 
   const benefits = [
     { icon: <Gift className="h-5 w-5" />, titleKey: 'support.coinsTitle', descKey: 'support.coinsDesc' },
@@ -82,9 +90,12 @@ const SupportPage = () => {
           </div>
         </section>
 
-        <SupportPackagesSection />
+        <div id="packages" className="scroll-mt-16">
+          <SupportPackagesSection />
+        </div>
 
-        <section className="py-20 lg:py-28 bg-muted/30">
+        {/* Store builds may take payments only through the store's own billing */}
+        {storeKind === 'web' && <section className="py-20 lg:py-28 bg-muted/30">
           <div className="container">
             <div className="max-w-2xl mx-auto">
               <div className="text-center mb-8 animate-fade-in">
@@ -117,7 +128,7 @@ const SupportPage = () => {
               </Card>
             </div>
           </div>
-        </section>
+        </section>}
 
         <section className="py-20 lg:py-28">
           <div className="container">
