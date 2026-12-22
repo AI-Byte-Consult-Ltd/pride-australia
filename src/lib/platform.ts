@@ -1,5 +1,8 @@
 import { Capacitor } from "@capacitor/core";
 
+/** True in the bundle made for the app (`vite build --mode app`): web payment code is left out of it. */
+export const IS_APP_BUILD = import.meta.env.MODE === "app";
+
 /** True inside the Android (or iOS) app built with Capacitor; false on the website. */
 export const isNativeApp = Capacitor.isNativePlatform();
 

@@ -12,7 +12,7 @@
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist --dotfiles",
     "publish-all": "git add . && git commit -m 'update: site changes' && git push origin main && npm run build && npm run deploy",
-    "app:build": "npm run build && node scripts/prepare-app.mjs && cap sync android",
+    "app:build": "vite build --mode app && node scripts/prepare-app.mjs && cap sync android",
     "app:sync": "node scripts/prepare-app.mjs && cap sync android"
   },
   "dependencies": {

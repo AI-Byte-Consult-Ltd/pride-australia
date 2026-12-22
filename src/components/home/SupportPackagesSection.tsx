@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { SUPPORT_LINKS } from '@/config/supportLinks';
-import { storeKind } from '@/lib/platform';
+import { IS_APP_BUILD, storeKind } from '@/lib/platform';
 import { useTranslation } from 'react-i18next';
 import PlaySupportPackages from './PlaySupportPackages';
 
@@ -58,12 +58,8 @@ const packages: SupportPackage[] = [
   },
 ];
 
-const SupportPackagesSection = () => {
+const WebSupportPackages = () => {
   const { t } = useTranslation();
-  // Store builds: paid packages give in-app coins, which the stores allow only through their own billing.
-  if (storeKind === 'play') return <PlaySupportPackages />;
-  if (storeKind !== 'web') return null;
-
   const handleSubscribe = (pkg: SupportPackage, provider: Provider) => {
     const baseUrl = (SUPPORT_LINKS as any)[pkg.id]?.[provider];
     if (!baseUrl) {
@@ -82,8 +78,7 @@ const SupportPackagesSection = () => {
           </span>
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold mb-4">{t('supportPackages.title')}</h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            {t('supportPackages.subtitle')}{' '}
-            <span className="font-medium text-foreground">{t('supportPackages.featureDate')}</span>.
+            {t('supportPackages.subtitle')}
             <br />
             <span className="text-sm">{t('common.madeInEU')}</span>
           </p>
@@ -144,13 +139,13 @@ const SupportPackagesSection = () => {
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-3">
                         <h4 className="text-sm font-semibold text-foreground">{t('supportPackages.roadmap')}</h4>
-                        <Badge variant="outline" className="text-xs">{t('supportPackages.fromDate')}</Badge>
+                        <Badge variant="outline" className="text-xs">{t('supportPackages.planned')}</Badge>
                       </div>
                       <div className="space-y-2">
                         {Array.isArray(benefitsSoon) && benefitsSoon.map((benefit, i) => (
                           <div key={i} className="flex items-start gap-2 text-sm">
                             <Check className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
-                            <span className="text-muted-foreground">{benefit} <span className="text-muted-foreground">{t('supportPackages.soon')}</span></span>
+                            <span className="text-muted-foreground">{benefit}</span>
                           </div>
                         ))}
                       </div>
@@ -176,6 +171,13 @@ const SupportPackagesSection = () => {
       </div>
     </section>
   );
+};
+
+const SupportPackagesSection = () => {
+  // Store builds: paid packages give in-app coins, which the stores allow only through their own billing.
+  if (storeKind === 'play') return <PlaySupportPackages />;
+  if (IS_APP_BUILD || storeKind !== 'web') return null;
+  return <WebSupportPackages />;
 };
 
 export default SupportPackagesSection;
