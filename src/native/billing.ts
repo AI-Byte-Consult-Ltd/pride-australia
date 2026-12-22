@@ -80,20 +80,57 @@ function tokenOf(t: Transaction): string | undefined {
   return t.purchaseToken || t.transactionId || undefined;
 }
 
+// While the Google Play sheet is open its own purchase is confirmed by buySubscription()
+let buying = false;
+
 /** Buy a subscription for the signed-in user and have the server confirm it. */
 export async function buySubscription(tier: Tier, userId: string): Promise<VerifyResult> {
   const productId = PLAY_PRODUCTS[tier];
-  const t = await NativePurchases.purchaseProduct({
-    productIdentifier: productId,
-    planIdentifier: PLAY_BASE_PLAN,
-    productType: PURCHASE_TYPE.SUBS,
-    // Google keeps this with the purchase: the server credits exactly this account
-    appAccountToken: userId,
-    autoAcknowledgePurchases: false,
-  });
-  const token = tokenOf(t);
-  if (!token) return { ok: false, error: "no_token" };
-  return verify(token, productId);
+  buying = true;
+  try {
+    const t = await NativePurchases.purchaseProduct({
+      productIdentifier: productId,
+      planIdentifier: PLAY_BASE_PLAN,
+      productType: PURCHASE_TYPE.SUBS,
+      // Google keeps this with the purchase: the server credits exactly this account
+      appAccountToken: userId,
+      autoAcknowledgePurchases: false,
+    });
+    const token = tokenOf(t);
+    if (!token) return { ok: false, error: "no_token" };
+    // Google already took the payment: a lost connection here is "pending", not "failed"
+    return await verify(token, productId).catch((e): VerifyResult => ({ ok: false, error: String(e) }));
+  } finally {
+    buying = false;
+  }
+}
+
+/** Fired on window when a purchase was confirmed outside the support page. */
+export const SUPPORTER_CHANGED = "pride:supporter-changed";
+
+let confirming = false;
+
+/**
+ * Confirm purchases the server has not heard of: Android may close the app behind the Google Play
+ * sheet, or the phone may be offline. Runs on start, on return to the app and when back online.
+ */
+export async function confirmOpenPurchases(): Promise<void> {
+  if (!billingAvailable || buying || confirming) return;
+  confirming = true;
+  try {
+    const { purchases } = await NativePurchases.getPurchases({ productType: PURCHASE_TYPE.SUBS });
+    // "1" is PURCHASED; a pending payment has nothing to confirm yet
+    const open = purchases.filter((p) => p.isAcknowledged === false && p.purchaseState === "1");
+    for (const p of open) {
+      const token = tokenOf(p);
+      if (token && (await verify(token, p.productIdentifier)).ok) window.dispatchEvent(new Event(SUPPORTER_CHANGED));
+    }
+  } catch (e) {
+    // the next start or return to the app tries again
+    console.error("Purchase check failed:", e);
+  } finally {
+    confirming = false;
+  }
 }
 
 /** Send every subscription Google Play knows on this device to the server again (restore / retry). */

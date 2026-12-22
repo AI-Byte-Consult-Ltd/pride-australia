@@ -10,6 +10,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import {
   PLAY_PRODUCTS,
+  SUPPORTER_CHANGED,
   buySubscription,
   getSupporterStatus,
   loadPlayProducts,
@@ -58,6 +59,9 @@ const PlaySupportPackages = () => {
 
   useEffect(() => {
     void refreshStatus();
+    const onChanged = () => void refreshStatus();
+    window.addEventListener(SUPPORTER_CHANGED, onChanged);
+    return () => window.removeEventListener(SUPPORTER_CHANGED, onChanged);
   }, [refreshStatus]);
 
   const formatDate = (iso: string) => new Date(iso).toLocaleDateString(i18n.language, { dateStyle: 'medium' });

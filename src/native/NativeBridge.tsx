@@ -9,6 +9,7 @@ import { WifiOff } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { closeTopWindow } from "@/lib/backStack";
 import { isNativeApp, SITE_ORIGIN } from "@/lib/platform";
+import { confirmOpenPurchases } from "@/native/billing";
 import { initPush, registerPush, unregisterPush } from "@/native/push";
 
 /** Screens where the Android back button leaves the app instead of going back. */
@@ -120,8 +121,17 @@ const NativeBridgeInner = () => {
       }
     });
 
+    // a Google Play purchase the server has not confirmed yet is sent again
+    void confirmOpenPurchases();
+    const active = CapApp.addListener("appStateChange", ({ isActive }) => {
+      if (isActive) void confirmOpenPurchases();
+    });
+
     void Network.getStatus().then((s) => setOffline(!s.connected));
-    const net = Network.addListener("networkStatusChange", (s) => setOffline(!s.connected));
+    const net = Network.addListener("networkStatusChange", (s) => {
+      setOffline(!s.connected);
+      if (s.connected) void confirmOpenPurchases();
+    });
 
     return () => {
       document.removeEventListener("click", onClick, true);
@@ -129,6 +139,7 @@ const NativeBridgeInner = () => {
       void back.then((h) => h.remove());
       void deepLink.then((h) => h.remove());
       void net.then((h) => h.remove());
+      void active.then((h) => h.remove());
     };
   }, [navigate]);
 
