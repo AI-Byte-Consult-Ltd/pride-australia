@@ -31,6 +31,7 @@ import {
   ImageIcon,
   Trash2,
 } from 'lucide-react';
+import AvatarCropDialog from '@/components/AvatarCropDialog';
 import PushSettingsCard from '@/components/PushSettingsCard';
 import BlockedUsersCard from '@/components/BlockedUsersCard';
 import { useToast } from '@/hooks/use-toast';
@@ -80,6 +81,7 @@ const SettingsPage = () => {
   const [isSavingUsername, setIsSavingUsername] = useState(false);
   const [isSavingDisplayName, setIsSavingDisplayName] = useState(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [isUploadingBanner, setIsUploadingBanner] = useState(false);
   const [usernameError, setUsernameError] = useState('');
   const [displayNameError, setDisplayNameError] = useState('');
@@ -185,24 +187,29 @@ const SettingsPage = () => {
     setIsSavingDisplayName(false);
   };
 
-  const uploadImage = async (file: File, type: 'avatar' | 'banner') => {
-    if (!user || !profile) return;
-    const isAvatar = type === 'avatar';
-    const setUploading = isAvatar ? setIsUploadingAvatar : setIsUploadingBanner;
-    const cost = isAvatar ? avatarChangeCost : bannerChangeCost;
+  const canUploadImage = (file: File, type: 'avatar' | 'banner') => {
+    if (!user || !profile) return false;
+    const cost = type === 'avatar' ? avatarChangeCost : bannerChangeCost;
 
     if (file.size > 5 * 1024 * 1024) {
       toast({ title: 'File too large', description: 'Maximum file size is 5MB.', variant: 'destructive' });
-      return;
+      return false;
     }
     if (!file.type.startsWith('image/')) {
       toast({ title: 'Invalid file', description: 'Please upload an image file.', variant: 'destructive' });
-      return;
+      return false;
     }
     if (cost > profile.pride_coins) {
       toast({ title: 'Not enough Pride Coins', description: `You need ${cost} Pride Coins to change your ${type}.`, variant: 'destructive' });
-      return;
+      return false;
     }
+    return true;
+  };
+
+  const uploadImage = async (file: File, type: 'avatar' | 'banner') => {
+    if (!user || !canUploadImage(file, type)) return;
+    const isAvatar = type === 'avatar';
+    const setUploading = isAvatar ? setIsUploadingAvatar : setIsUploadingBanner;
 
     setUploading(true);
 
@@ -437,8 +444,20 @@ const SettingsPage = () => {
                         className="hidden"
                         onChange={(e) => {
                           const file = e.target.files?.[0];
-                          if (file) uploadImage(file, 'avatar');
+                          if (file && canUploadImage(file, 'avatar')) setAvatarFile(file);
                           e.target.value = '';
+                        }}
+                      />
+                      <AvatarCropDialog
+                        file={avatarFile}
+                        onCancel={() => setAvatarFile(null)}
+                        onCropped={(cropped) => {
+                          setAvatarFile(null);
+                          void uploadImage(cropped, 'avatar');
+                        }}
+                        onError={() => {
+                          setAvatarFile(null);
+                          toast({ title: 'Invalid file', description: 'This picture could not be opened. Please try another one.', variant: 'destructive' });
                         }}
                       />
                     </div>
