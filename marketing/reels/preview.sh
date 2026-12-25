@@ -2,7 +2,7 @@
 # bash preview.sh clips/<file>.json <name>...   one contact sheet per clip: out/<name>-sheet.jpg
 set -e; cd "$(dirname "$0")"; mkdir -p out; f=$1; shift
 for n in "$@"; do rm -f out/$n-[0-9]*.jpg; done
-printf '%s\n' "$@" | xargs -P 3 -I{} node reel.cjs "$f" {} preview
+printf '%s\n' "$@" | xargs -P 3 -I{} bash -c "node \$(node -p \"JSON.parse(fs.readFileSync('$f'))['{}'].keys?'city':'reel'\").cjs '$f' {} preview"
 python3 -I - "$@" <<'P'
 import sys, glob
 from PIL import Image
