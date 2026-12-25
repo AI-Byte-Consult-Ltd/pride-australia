@@ -1,0 +1,37 @@
+{
+ "chosen": {"hue": 5, "seed": 3, "scenes": [
+  {"kind": "text", "text": "Some of us\nspend today\nwith family.", "secs": 2.6},
+  {"kind": "text", "text": "Some of us\nspend it with\nthe family\nwe chose.", "secs": 3},
+  {"kind": "options", "text": "Who's at your\ntable today?", "items": ["Family", "Chosen family", "Me and the cat", "I'm working today"], "secs": 4}]},
+ "colour": {"hue": 0, "seed": 1, "scenes": [
+  {"kind": "text", "text": "Every colour\non the flag\nmeans\nsomething.", "secs": 2.6},
+  {"kind": "stripes", "items": ["Life", "Healing", "Sunlight", "Nature", "Serenity", "Spirit"], "step": 0.45, "secs": 5},
+  {"kind": "text", "text": "Which one\nare you\ntoday?", "secs": 2.4}]},
+ "city": {"hue": 4, "seed": 2, "scenes": [
+  {"kind": "text", "text": "Where are you\nwatching from?", "secs": 2.2},
+  {"kind": "text", "text": "Sydney?", "size": 230, "secs": 1.2},
+  {"kind": "text", "text": "São Paulo?", "size": 230, "secs": 1.2},
+  {"kind": "text", "text": "Berlin?", "size": 230, "secs": 1.2},
+  {"kind": "text", "text": "Or a town\nnobody has\nheard of?", "secs": 2.8}]},
+ "rules": {"hue": 3, "seed": 4, "scenes": [
+  {"kind": "text", "text": "What would\nyou ban first\non a social\nnetwork?", "secs": 3},
+  {"kind": "phone", "text": "These are\nour rules", "screen": "guidelines", "from": 0.13, "to": 0.66, "secs": 6.5},
+  {"kind": "text", "text": "What's\nmissing?", "size": 200, "secs": 2}]},
+ "song": {"hue": 1, "seed": 5, "scenes": [
+  {"kind": "text", "text": "One song.", "size": 220, "secs": 1.6},
+  {"kind": "text", "text": "The whole\ndance floor\nruns to it.", "secs": 2.6},
+  {"kind": "options", "text": "Which one\nis it?", "items": ["A disco classic", "A 90s anthem", "Pure pop", "Eurovision, obviously"], "secs": 4.2}]},
+ "town": {"hue": 2, "seed": 6, "scenes": [
+  {"kind": "text", "text": "Big city\nor small town?", "secs": 2.4},
+  {"kind": "text", "text": "Where is it\neasier to be\nyourself?", "secs": 2.8},
+  {"kind": "options", "text": "Be honest", "items": ["Big city", "Small town", "Online", "Still looking"], "secs": 4}]},
+ "newyear": {"hue": 5, "seed": 7, "scenes": [
+  {"kind": "text", "text": "2026 is\nnearly over.", "secs": 2.2},
+  {"kind": "text", "text": "What are you\nproud of?", "secs": 2.6},
+  {"kind": "text", "text": "Big things\ncount.", "secs": 2},
+  {"kind": "text", "text": "Getting\nthrough it\ncounts too.", "secs": 2.8}]},
+ "arcade": {"hue": 0, "seed": 8, "scenes": [
+  {"kind": "text", "text": "Our social\nnetwork has\na mini game.", "secs": 2.6},
+  {"kind": "phone", "text": "Catch flags,\ndodge bombs", "screen": "arcade", "from": 0.0, "to": 0.12, "secs": 4.4},
+  {"kind": "text", "text": "30 seconds.\nThree hearts.\nYour best\nscore?", "secs": 3}]}
+}
