@@ -1,0 +1,58 @@
+[
+ {
+  "clip": "tour",
+  "due": "2026-12-25",
+  "slot": "evening",
+  "tag": "LGBTQ Threads",
+  "text": "A feed, an arcade, stickers, a map, house rules. This is PRIDE Social Network from above.\n\nWhere would you go first?\n\npride.aibyteconsult.com"
+ },
+ {
+  "clip": "stickers",
+  "due": "2026-12-26",
+  "slot": "evening",
+  "tag": "LGBTQ Threads",
+  "text": "Your week in one sticker. Go.\n\nWe'll start: 🦋"
+ },
+ {
+  "clip": "languages",
+  "due": "2026-12-27",
+  "slot": "evening",
+  "tag": "LGBTQ Threads",
+  "text": "PRIDE Social Network speaks nine languages so far.\n\nWhich one should we add next? Tell us yours."
+ },
+ {
+  "clip": "hello",
+  "due": "2026-12-28",
+  "slot": "evening",
+  "tag": "LGBTQ Threads",
+  "text": "New network, zero followers, no pressure.\n\nWhat would your first post say?"
+ },
+ {
+  "clip": "map",
+  "due": "2026-12-29",
+  "slot": "evening",
+  "tag": "LGBTQ Threads",
+  "text": "We're starting a map of LGBTQ+ friendly places: cafes, bookshops, bars, studios.\n\nWhich place near you belongs on it?\n\npride.aibyteconsult.com/community-map"
+ },
+ {
+  "clip": "arcade",
+  "due": "2026-12-30",
+  "slot": "evening",
+  "tag": "LGBTQ Threads",
+  "text": "Yes, there's an arcade inside our social network. A flag is 1 point, a star is 3, a bomb costs you a heart.\n\nFlags or stars: what do you chase?"
+ },
+ {
+  "clip": "rule",
+  "due": "2026-12-31",
+  "slot": "evening",
+  "tag": "LGBTQ Threads",
+  "text": "You get to set one rule for the whole internet in 2027.\n\nWhat is it?"
+ },
+ {
+  "clip": "wish",
+  "due": "2027-01-01",
+  "slot": "evening",
+  "tag": "LGBTQ Threads",
+  "text": "First post of the year.\n\nFinish it: in 2027 I want..."
+ }
+]

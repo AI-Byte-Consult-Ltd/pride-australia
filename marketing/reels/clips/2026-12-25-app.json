@@ -1,0 +1,816 @@
+{
+ "tour": {
+  "secs": 13,
+  "seed": 3,
+  "takes": {
+   "post": "small"
+  },
+  "play": {
+   "feed": 0,
+   "arcade": 3.8,
+   "post": 6.2,
+   "rules": 4
+  },
+  "keys": [
+   {
+    "t": 0,
+    "at": "feed",
+    "x": 0.44,
+    "y": 0.47,
+    "w": 0.92,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 1.8,
+    "at": "feed",
+    "x": 0.48,
+    "y": 0.5,
+    "w": 1.0,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 3.6,
+    "at": "feed",
+    "x": 0.7,
+    "y": 0.5,
+    "w": 6.4,
+    "tilt": 38,
+    "roll": -10
+   },
+   {
+    "t": 5.2,
+    "at": "arcade",
+    "x": 0.5,
+    "y": 0.34,
+    "w": 1.16,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 7.2,
+    "at": "arcade",
+    "x": 0.5,
+    "y": 0.34,
+    "w": 1.04,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 8.8,
+    "at": "post",
+    "x": 0.5,
+    "y": 0.19,
+    "w": 1.12,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 11.3,
+    "at": "post",
+    "x": 0.5,
+    "y": 0.27,
+    "w": 1.0,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 13,
+    "at": "feed",
+    "x": 1.0,
+    "y": 0.5,
+    "w": 7.4,
+    "tilt": 42,
+    "roll": 12
+   },
+   {
+    "t": 15.2,
+    "at": "feed",
+    "x": 1.2,
+    "y": 0.5,
+    "w": 7.9,
+    "tilt": 42,
+    "roll": 16
+   }
+  ],
+  "words": [
+   {
+    "from": 0,
+    "to": 1.9,
+    "text": "This is a feed",
+    "y": 230
+   },
+   {
+    "from": 2.4,
+    "to": 4.2,
+    "text": "But zoom out...",
+    "y": 250
+   },
+   {
+    "from": 4.9,
+    "to": 7.1,
+    "text": "There's an arcade",
+    "y": 1700
+   },
+   {
+    "from": 8.5,
+    "to": 10.9,
+    "text": "A place to say it",
+    "y": 1560
+   },
+   {
+    "from": 11.8,
+    "to": 13,
+    "text": "Where would\nyou go first?",
+    "y": 250
+   }
+  ]
+ },
+ "stickers": {
+  "secs": 11.5,
+  "seed": 5,
+  "takes": {
+   "post": "dance"
+  },
+  "play": {
+   "stickers": 1.3,
+   "feed": 5.6,
+   "post": 4.4
+  },
+  "keys": [
+   {
+    "t": 0,
+    "at": "feed",
+    "x": 0.5,
+    "y": 0.5,
+    "w": 7.6,
+    "tilt": 44,
+    "roll": -14
+   },
+   {
+    "t": 1.6,
+    "at": "stickers",
+    "x": 0.55,
+    "y": 0.34,
+    "w": 1.05,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 4.6,
+    "at": "stickers",
+    "x": 0.6,
+    "y": 0.31,
+    "w": 0.74,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 6.6,
+    "at": "post",
+    "x": 0.5,
+    "y": 0.2,
+    "w": 1.12,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 9.6,
+    "at": "post",
+    "x": 0.45,
+    "y": 0.4,
+    "w": 0.86,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 11.3,
+    "at": "map",
+    "x": 0.5,
+    "y": 0.3,
+    "w": 6.6,
+    "tilt": 40,
+    "roll": 10
+   },
+   {
+    "t": 13.7,
+    "at": "map",
+    "x": 0.5,
+    "y": 0.3,
+    "w": 7,
+    "tilt": 40,
+    "roll": 14
+   }
+  ],
+  "words": [
+   {
+    "from": 0,
+    "to": 1.3,
+    "text": "Your week.\nOne sticker.",
+    "y": 250
+   },
+   {
+    "from": 1.9,
+    "to": 4.7,
+    "text": "96 to choose from",
+    "y": 1560
+   },
+   {
+    "from": 6.8,
+    "to": 9.4,
+    "text": "Pick it, post it",
+    "y": 1600
+   },
+   {
+    "from": 10,
+    "to": 11.5,
+    "text": "Which one\nare you?",
+    "y": 250
+   }
+  ]
+ },
+ "languages": {
+  "secs": 11.8,
+  "seed": 2,
+  "play": {
+   "language": 1.2,
+   "feed": 0
+  },
+  "keys": [
+   {
+    "t": 0,
+    "at": "language",
+    "x": 0.62,
+    "y": 0.12,
+    "w": 0.92,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 1.4,
+    "at": "language",
+    "x": 0.6,
+    "y": 0.16,
+    "w": 0.95,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 3,
+    "at": "language",
+    "x": 0.5,
+    "y": 0.3,
+    "w": 1.12,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 4.4,
+    "at": "language",
+    "x": 0.55,
+    "y": 0.2,
+    "w": 0.95,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 6.6,
+    "at": "language",
+    "x": 0.5,
+    "y": 0.32,
+    "w": 1.14,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 9.2,
+    "at": "feed",
+    "x": 0.8,
+    "y": 0.5,
+    "w": 6.6,
+    "tilt": 40,
+    "roll": -12
+   },
+   {
+    "t": 11.8,
+    "at": "feed",
+    "x": 0.9,
+    "y": 0.5,
+    "w": 7.4,
+    "tilt": 42,
+    "roll": -16
+   },
+   {
+    "t": 14,
+    "at": "feed",
+    "x": 1,
+    "y": 0.5,
+    "w": 7.6,
+    "tilt": 42,
+    "roll": -18
+   }
+  ],
+  "words": [
+   {
+    "from": 0,
+    "to": 1.9,
+    "text": "One tap",
+    "y": 1500
+   },
+   {
+    "from": 2.5,
+    "to": 4.2,
+    "text": "Español",
+    "y": 1780
+   },
+   {
+    "from": 4.8,
+    "to": 7,
+    "text": "Français",
+    "y": 1780
+   },
+   {
+    "from": 7.6,
+    "to": 9.4,
+    "text": "Nine languages\nso far",
+    "y": 250
+   },
+   {
+    "from": 9.7,
+    "to": 11.8,
+    "text": "Which one is\nmissing?",
+    "y": 250
+   }
+  ]
+ },
+ "hello": {
+  "secs": 12.4,
+  "seed": 1,
+  "play": {
+   "post": 1.2,
+   "feed": 8
+  },
+  "keys": [
+   {
+    "t": 0,
+    "at": "post",
+    "x": 0.42,
+    "y": 0.16,
+    "w": 0.78,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 3.6,
+    "at": "post",
+    "x": 0.45,
+    "y": 0.18,
+    "w": 0.9,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 5.6,
+    "at": "post",
+    "x": 0.62,
+    "y": 0.27,
+    "w": 0.8,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 6.6,
+    "at": "post",
+    "x": 0.5,
+    "y": 0.24,
+    "w": 1.0,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 8.4,
+    "at": "post",
+    "x": 0.45,
+    "y": 0.4,
+    "w": 0.84,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 10.8,
+    "at": "feed",
+    "x": 0.4,
+    "y": 0.5,
+    "w": 6.4,
+    "tilt": 38,
+    "roll": 12
+   },
+   {
+    "t": 14.6,
+    "at": "feed",
+    "x": 0.4,
+    "y": 0.5,
+    "w": 7.6,
+    "tilt": 42,
+    "roll": 18
+   }
+  ],
+  "words": [
+   {
+    "from": 0,
+    "to": 1.4,
+    "text": "Your first post",
+    "y": 1500
+   },
+   {
+    "from": 2.2,
+    "to": 4.4,
+    "text": "No followers yet.\nNo pressure.",
+    "y": 1480
+   },
+   {
+    "from": 6.9,
+    "to": 9,
+    "text": "And it's out there",
+    "y": 1600
+   },
+   {
+    "from": 9.8,
+    "to": 12.4,
+    "text": "What would\nyours say?",
+    "y": 250
+   }
+  ]
+ },
+ "map": {
+  "secs": 11.6,
+  "seed": 6,
+  "play": {
+   "map": 1.6,
+   "rules": 6
+  },
+  "keys": [
+   {
+    "t": 0,
+    "at": "map",
+    "x": 0.5,
+    "y": 0.2,
+    "w": 1.12,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 1.6,
+    "at": "map",
+    "x": 0.5,
+    "y": 0.3,
+    "w": 1.08,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 3.6,
+    "at": "map",
+    "x": 0.5,
+    "y": 0.45,
+    "w": 1.12,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 5.4,
+    "at": "map",
+    "x": 0.42,
+    "y": 0.2,
+    "w": 0.82,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 7.2,
+    "at": "map",
+    "x": 0.45,
+    "y": 0.24,
+    "w": 0.9,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 9.2,
+    "at": "map",
+    "x": 0.8,
+    "y": 0.2,
+    "w": 6.2,
+    "tilt": 40,
+    "roll": 14
+   },
+   {
+    "t": 13.8,
+    "at": "map",
+    "x": 0.9,
+    "y": 0.2,
+    "w": 7.4,
+    "tilt": 44,
+    "roll": 20
+   }
+  ],
+  "words": [
+   {
+    "from": 0,
+    "to": 1.9,
+    "text": "A map of places\nwhere you can\njust be you",
+    "y": 1420
+   },
+   {
+    "from": 3.9,
+    "to": 7,
+    "text": "It's brand new.\nAdd the first cafe",
+    "y": 1500
+   },
+   {
+    "from": 8,
+    "to": 11.6,
+    "text": "Which place\nnear you belongs\non it?",
+    "y": 250
+   }
+  ]
+ },
+ "arcade": {
+  "secs": 12,
+  "seed": 8,
+  "play": {
+   "arcade": 0,
+   "feed": 7
+  },
+  "keys": [
+   {
+    "t": 0,
+    "at": "arcade",
+    "x": 0.5,
+    "y": 0.4,
+    "w": 0.86,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 2.6,
+    "at": "arcade",
+    "x": 0.5,
+    "y": 0.5,
+    "w": 0.62,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 5.2,
+    "at": "arcade",
+    "x": 0.5,
+    "y": 0.34,
+    "w": 1.1,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 7.4,
+    "at": "arcade",
+    "x": 0.5,
+    "y": 0.34,
+    "w": 1.0,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 9.6,
+    "at": "arcade",
+    "x": 0.2,
+    "y": 0.6,
+    "w": 6,
+    "tilt": 40,
+    "roll": -14
+   },
+   {
+    "t": 14.2,
+    "at": "arcade",
+    "x": 0.1,
+    "y": 0.7,
+    "w": 7.4,
+    "tilt": 44,
+    "roll": -20
+   }
+  ],
+  "words": [
+   {
+    "from": 0,
+    "to": 2.2,
+    "text": "30 seconds",
+    "y": 230
+   },
+   {
+    "from": 2.7,
+    "to": 4.8,
+    "text": "Dodge the bombs",
+    "y": 230
+   },
+   {
+    "from": 5.4,
+    "to": 7.8,
+    "text": "Yes, it's inside\na social network",
+    "y": 1640
+   },
+   {
+    "from": 8.6,
+    "to": 12,
+    "text": "Flags or stars:\nwhat do you\nchase?",
+    "y": 250
+   }
+  ]
+ },
+ "rule": {
+  "secs": 12.2,
+  "seed": 4,
+  "play": {
+   "rules": 0.8,
+   "values": 6
+  },
+  "keys": [
+   {
+    "t": 0,
+    "at": "rules",
+    "x": 0.5,
+    "y": 0.27,
+    "w": 1.12,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 1.8,
+    "at": "rules",
+    "x": 0.5,
+    "y": 0.4,
+    "w": 1.0,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 4.4,
+    "at": "rules",
+    "x": 0.5,
+    "y": 0.5,
+    "w": 0.86,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 7,
+    "at": "rules",
+    "x": 0.5,
+    "y": 0.5,
+    "w": 0.98,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 9.2,
+    "at": "rules",
+    "x": 0.2,
+    "y": 0.5,
+    "w": 6.2,
+    "tilt": 38,
+    "roll": 12
+   },
+   {
+    "t": 14.4,
+    "at": "rules",
+    "x": 0,
+    "y": 0.5,
+    "w": 7.6,
+    "tilt": 42,
+    "roll": 18
+   }
+  ],
+  "words": [
+   {
+    "from": 0,
+    "to": 1.9,
+    "text": "House rules",
+    "y": 1500
+   },
+   {
+    "from": 2.4,
+    "to": 4.8,
+    "text": "These are ours",
+    "y": 1720
+   },
+   {
+    "from": 5.2,
+    "to": 7.3,
+    "text": "Hate gets you out",
+    "y": 1720
+   },
+   {
+    "from": 8.2,
+    "to": 12.2,
+    "text": "One rule for the\ninternet in 2027.\nWhat is it?",
+    "y": 250
+   }
+  ]
+ },
+ "wish": {
+  "secs": 11.6,
+  "seed": 7,
+  "takes": {
+   "post": "year"
+  },
+  "play": {
+   "post": 1.6,
+   "feed": 6,
+   "stickers": 7
+  },
+  "keys": [
+   {
+    "t": 0,
+    "at": "post",
+    "x": 0.6,
+    "y": 0.5,
+    "w": 7,
+    "tilt": 42,
+    "roll": -14
+   },
+   {
+    "t": 1.8,
+    "at": "post",
+    "x": 0.44,
+    "y": 0.17,
+    "w": 0.84,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 4.6,
+    "at": "post",
+    "x": 0.6,
+    "y": 0.26,
+    "w": 0.86,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 6.2,
+    "at": "post",
+    "x": 0.5,
+    "y": 0.24,
+    "w": 1.0,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 7.8,
+    "at": "post",
+    "x": 0.45,
+    "y": 0.4,
+    "w": 0.84,
+    "tilt": 0,
+    "roll": 0
+   },
+   {
+    "t": 10,
+    "at": "feed",
+    "x": 0.6,
+    "y": 0.4,
+    "w": 6.4,
+    "tilt": 40,
+    "roll": 10
+   },
+   {
+    "t": 13.8,
+    "at": "feed",
+    "x": 0.7,
+    "y": 0.4,
+    "w": 7.4,
+    "tilt": 42,
+    "roll": 14
+   }
+  ],
+  "words": [
+   {
+    "from": 0,
+    "to": 1.4,
+    "text": "First post\nof the year",
+    "y": 250
+   },
+   {
+    "from": 6.4,
+    "to": 8.2,
+    "text": "Said it.",
+    "y": 1600
+   },
+   {
+    "from": 9,
+    "to": 11.6,
+    "text": "Finish it:\nIn 2027\nI want...",
+    "y": 250
+   }
+  ]
+ }
+}
